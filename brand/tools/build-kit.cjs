@@ -1,0 +1,143 @@
+// Builds the Jay brand kit in brand/: PNG renders of every logo, the colour files, the guide page (index.html),
+// the guide as PDF, and one ZIP with everything. Run: node brand/tools/build-kit.cjs
+const { chromium } = require("playwright");
+const fs = require("fs");
+const path = require("path");
+const { execFileSync } = require("child_process");
+
+const B = path.resolve(__dirname, "..");
+const R = path.resolve(B, "..");
+const rel = (...p) => path.join(B, ...p);
+
+const COLORS = [
+  { key: "teal", name: "أخضر جاي", hex: "#0E3B3A", use: "اللون الأساسي: الخلفيات الداكنة، والأزرار، والنصوص المهمة" },
+  { key: "gold", name: "ذهبي", hex: "#C9A66B", use: "اللمسات: الكلمات المميزة، والأرقام، والإطارات" },
+  { key: "cream", name: "كريمي", hex: "#F3EDE2", use: "الخلفيات الفاتحة، والنص فوق الأخضر" },
+  { key: "paper", name: "ورقي", hex: "#F7F3EC", use: "خلفية الصفحات والمنشورات الفاتحة" },
+  { key: "gold-dark", name: "ذهبي غامق", hex: "#8E6A2C", use: "نص ذهبي فوق خلفية فاتحة، لوضوح أعلى" },
+  { key: "ink", name: "حبر", hex: "#10292A", use: "النصوص الطويلة على الخلفيات الفاتحة" },
+];
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const cmyk = (hex) => { const [r, g, b] = rgb(hex).map((x) => x / 255); const k = 1 - Math.max(r, g, b);
+  if (k === 1) return [0, 0, 0, 100]; return [r, g, b].map((x) => Math.round(100 * (1 - x - k) / (1 - k))).concat(Math.round(100 * k)); };
+
+const LOGOS = [
+  { file: "jay-logo-horizontal", name: "الشعار الكامل", use: "رأس الموقع، والملصقات، والعروض، والفواتير", dark: false, w: 2400 },
+  { file: "jay-logo-horizontal-on-dark", name: "الشعار الكامل · للخلفيات الداكنة", use: "فوق الأخضر أو أي خلفية داكنة", dark: true, w: 2400 },
+  { file: "jay-logo-compact", name: "الشعار المختصر", use: "الأماكن الصغيرة: رأس التطبيق، والتوقيع", dark: false, w: 2000 },
+  { file: "jay-logo-compact-on-dark", name: "الشعار المختصر · للخلفيات الداكنة", use: "", dark: true, w: 2000 },
+  { file: "jay-mark", name: "الرمز (التذكرة)", use: "أيقونة التطبيق، وصورة الحساب، والختم", dark: false, w: 1024 },
+  { file: "jay-mark-on-dark", name: "الرمز · للخلفيات الداكنة", use: "", dark: true, w: 1024 },
+  { file: "jay-logo", name: "الشعار الأصلي (مربع)", use: "الملف الأصلي المعتمد", dark: false, w: 2000 },
+];
+const PROFILES = [["png/profile-teal.png", "صورة الحساب · أخضر"], ["png/profile-cream.png", "صورة الحساب · كريمي"]];
+const SOCIAL = fs.readdirSync(rel("social")).filter((f) => f.endsWith(".png")).sort();
+const SOCIAL_AR = { "instagram-post-1080x1350": "منشور انستقرام", "instagram-post-stat-1080x1350": "منشور انستقرام · رقم", "instagram-square-1080x1080": "منشور مربع",
+  "story-reels-tiktok-1080x1920": "ستوري · ريلز · تيك توك", "story-quote-1080x1920": "ستوري · رأي عميل", "x-post-1600x900": "منشور إكس", "x-header-1500x500": "غلاف إكس",
+  "profile-teal-1080": "صورة الحساب · أخضر", "profile-cream-1080": "صورة الحساب · كريمي" };
+const socialName = (f) => { const k = f.replace(/\.png$/, ""); if (SOCIAL_AR[k]) return SOCIAL_AR[k];
+  const m = k.match(/^blank-(.+)-(teal|cream)$/); const fmt = { "ig-post": "منشور انستقرام", square: "مربع", story: "ستوري وتيك توك", "x-post": "منشور إكس" };
+  return m ? `خلفية فاضية · ${fmt[m[1]] ?? m[1]} · ${m[2] === "teal" ? "أخضر" : "كريمي"}` : k; };
+const IG = [["jay-feel", "قبل جاي ومع جاي"], ["jay-sectors", "جاي لكل نشاط"], ["jay-day", "يومك مع جاي"], ["jay-money", "الخسارة اللي ما تنحسب"],
+  ["jay-customer", "طريقة الزبون"], ["jay-staff", "طريقة الموظف"], ["jay-owner", "طريقة صاحب المحل"]];
+const FONTS = [["Readex Pro", "ReadexPro", "العناوين والشعار", ["Regular", "Medium", "SemiBold", "Bold"]], ["IBM Plex Sans Arabic", "IBMPlexSansArabic", "النصوص الطويلة", ["Regular", "Medium", "SemiBold", "Bold"]]];
+
+function colorFiles() {
+  fs.mkdirSync(rel("colors"), { recursive: true });
+  fs.writeFileSync(rel("colors/jay-colors.css"), ":root {\n" + COLORS.map((c) => `  --jay-${c.key}: ${c.hex}; /* ${c.name} */`).join("\n") + "\n}\n");
+  fs.writeFileSync(rel("colors/jay-colors.json"), JSON.stringify(Object.fromEntries(COLORS.map((c) => [c.key, { name: c.name, hex: c.hex, rgb: rgb(c.hex), cmyk: cmyk(c.hex) }])), null, 2) + "\n");
+  fs.writeFileSync(rel("colors/jay-colors.txt"), "ألوان هوية «جاي»\n\n" + COLORS.map((c) => `${c.name}\n  HEX  ${c.hex}\n  RGB  ${rgb(c.hex).join(", ")}\n  CMYK ${cmyk(c.hex).join(", ")} (تقريبي للمطبعة)\n  ${c.use}`).join("\n\n") + "\n");
+}
+
+function guideHtml() {
+  const dl = (href, label = "تحميل") => `<a class="dl" href="${href}" download>${label}</a>`;
+  const logoCards = LOGOS.map((l) => `<figure class="card${l.dark ? " dark" : ""}"><div class="pv"><img src="${l.file}.svg" alt="${l.name}"></div>
+    <figcaption><b>${l.name}</b>${l.use ? `<span>${l.use}</span>` : ""}<div class="row">${dl(`${l.file}.svg`, "SVG")}${dl(`png/${l.file}.png`, "PNG")}</div></figcaption></figure>`).join("");
+  const colors = COLORS.map((c) => `<div class="sw"><div class="chip" style="background:${c.hex}"></div><b>${c.name}</b><code>${c.hex}</code>
+    <small>RGB ${rgb(c.hex).join(", ")} · CMYK ${cmyk(c.hex).join(", ")}</small><span>${c.use}</span></div>`).join("");
+  const fonts = FONTS.map(([fam, file, use, ws]) => `<div class="font"><div class="sample" style="font-family:'${fam}'">دورك جاي.. وأنت مرتاح</div>
+    <b>${fam}</b><span>${use}</span><div class="row">${ws.map((w) => dl(`fonts/${file}-${w}.ttf`, w)).join("")}</div></div>`).join("");
+  const thumbs = (list) => list.map(([src, name]) => `<figure class="th"><img src="${src}" alt="${name}" loading="lazy"><figcaption><span>${name}</span>${dl(src)}</figcaption></figure>`).join("");
+  return `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>هوية جاي · ملفات البراند</title><link rel="icon" href="jay-mark.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Readex Pro";src:url(fonts/ReadexPro-SemiBold.ttf) format("truetype");font-weight:600}
+@font-face{font-family:"Readex Pro";src:url(fonts/ReadexPro-Bold.ttf) format("truetype");font-weight:700}
+@font-face{font-family:"Readex Pro";src:url(fonts/ReadexPro-Regular.ttf) format("truetype");font-weight:400}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url(fonts/IBMPlexSansArabic-Regular.ttf) format("truetype");font-weight:400}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url(fonts/IBMPlexSansArabic-SemiBold.ttf) format("truetype");font-weight:600}
+:root{--teal:#0E3B3A;--gold:#C9A66B;--cream:#F3EDE2;--paper:#F7F3EC;--ink:#10292A;--muted:#5C6B67;--line:#E2D9C9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+header{background:radial-gradient(120% 140% at 90% 0%,#18595A,#0E3B3A 55%,#0A2C2B);color:var(--cream);padding:34px 0 40px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+header img{height:92px}header h1{font:700 clamp(28px,5vw,42px)/1.2 "Readex Pro";margin:12px 0 6px}header p{margin:0;color:#CFDCD6;max-width:60ch}
+.big{display:inline-flex;gap:10px;align-items:center;background:var(--gold);color:#2A1B00;font:700 17px "Readex Pro";padding:14px 22px;border-radius:16px;text-decoration:none;box-shadow:0 14px 30px -16px rgba(0,0,0,.5)}
+.big small{font:600 12px "IBM Plex Sans Arabic";opacity:.8}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0}nav a{color:var(--cream);text-decoration:none;border:1px solid rgba(243,237,226,.25);border-radius:999px;padding:6px 14px;font-size:13px}
+section{padding:34px 0 6px}h2{font:700 24px "Readex Pro";margin:0 0 4px}section>.wrap>p{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{margin:0;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.card .pv{height:170px;display:grid;place-items:center;padding:20px;background:#fff}.card.dark .pv{background:var(--teal)}
+.card .pv img{max-height:130px;max-width:100%}
+figcaption{padding:12px 14px;display:grid;gap:4px}figcaption b{font:700 15px "Readex Pro"}figcaption span{color:var(--muted);font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.dl{display:inline-block;background:var(--teal);color:var(--cream);text-decoration:none;font:600 12.5px "IBM Plex Sans Arabic";padding:5px 12px;border-radius:9px}
+.sw{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:3px}
+.chip{height:86px;border-radius:12px;border:1px solid rgba(0,0,0,.06);margin-bottom:6px}.sw code{font:700 15px ui-monospace,Menlo,monospace;direction:ltr;text-align:right}.sw small{color:var(--muted);direction:ltr;text-align:right}.sw span{font-size:13px}
+.font{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:4px}.sample{font-size:34px;font-weight:700;color:var(--teal);line-height:1.4}.font span{color:var(--muted)}
+.th{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.th img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--cream)}
+.th figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px}.th figcaption span{font-size:12.5px;color:var(--ink)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:14px}.rules div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.rules h3{margin:0 0 6px;font:700 16px "Readex Pro"}.rules ul{margin:0;padding-inline-start:20px}.yes h3{color:#1F7A4D}.no h3{color:#B8432F}
+footer{padding:40px 0;color:var(--muted);font-size:13px;text-align:center}
+@media (max-width:700px){header .wrap{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
+@media print{.big,.dl,nav{display:none!important}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card.dark .pv,.chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid-page}.th img{aspect-ratio:auto;max-height:260px;object-fit:contain}}
+</style></head><body>
+<header><div class="wrap"><div><img src="jay-logo-horizontal-on-dark.svg" alt="جاي"><h1>هوية «جاي»</h1>
+<p>كل ملفات البراند في مكان واحد: الشعار بكل نسخه، والألوان، والخطوط، وصور الحسابات، وقوالب المنشورات، والإنفوجرافيك. اضغط «تحميل» على أي ملف، أو حمّل الحزمة كاملة.</p>
+<nav><a href="#logo">الشعار</a><a href="#colors">الألوان</a><a href="#fonts">الخطوط</a><a href="#profiles">صور الحساب</a><a href="#social">قوالب المنشورات</a><a href="#ig">الإنفوجرافيك</a><a href="#rules">قواعد الاستخدام</a></nav></div>
+<a class="big" href="jay-brand-kit.zip" download>⬇ حمّل الحزمة كاملة <small>ZIP</small></a></div></header>
+<section id="logo"><div class="wrap"><h2>الشعار</h2><p>SVG للطباعة والتصميم (يكبر بدون ما يتشوّه)، وPNG بخلفية شفافة وبدقة عالية للاستخدام المباشر. النصوص داخل الشعار محوّلة لأشكال، فيظهر صحيحاً حتى بدون الخط.</p><div class="grid">${logoCards}</div></div></section>
+<section id="colors"><div class="wrap"><h2>الألوان</h2><p>استخدم هذه الأكواد بالضبط. ملفات الألوان (CSS وJSON وTXT) داخل مجلد colors.</p><div class="grid">${colors}</div></div></section>
+<section id="fonts"><div class="wrap"><h2>الخطوط</h2><p>خطان مجانيان برخصة مفتوحة (SIL Open Font License). ثبّتهم على جهازك قبل التصميم في Canva أو فوتوشوب.</p><div class="grid">${fonts}</div></div></section>
+<section id="profiles"><div class="wrap"><h2>صور الحساب</h2><p>1080×1080، والتذكرة في الوسط عشان ما تنقص لما تصير دائرية في إكس وانستقرام وتيك توك.</p><div class="grid">${thumbs(PROFILES)}</div></div></section>
+<section id="social"><div class="wrap"><h2>قوالب المنشورات</h2><p>أمثلة جاهزة، وخلفيات فاضية بالهوية تكمل عليها في Canva أو CapCut. وللقوالب القابلة للتعديل: jay-live.netlify.app/studio</p><div class="grid">${thumbs(SOCIAL.map((f) => [`social/${f}`, socialName(f)]))}</div></div></section>
+<section id="ig"><div class="wrap"><h2>الإنفوجرافيك</h2><p>سبع لوحات 1080×1350: أربع للإعلان، وثلاث تشرح الاستخدام.</p><div class="grid">${thumbs(IG.map(([f, n]) => [`infographics/${f}.png`, n]))}</div></div></section>
+<section id="rules"><div class="wrap"><h2>قواعد الاستخدام</h2><div class="rules">
+<div class="yes"><h3>✓ افعل</h3><ul><li>استخدم الشعار الكامل مع الشعار النصي «دورك جاي.. وأنت مرتاح» في الإعلانات.</li><li>فوق الخلفيات الداكنة استخدم نسخة «للخلفيات الداكنة».</li><li>اترك حول الشعار مسافة فاضية بعرض التذكرة الصغيرة على الأقل.</li><li>الأخضر والكريمي أساس، والذهبي للمسات فقط.</li></ul></div>
+<div class="no"><h3>✕ لا تفعل</h3><ul><li>لا تغيّر ألوان الشعار ولا تمدّه أو تضغطه.</li><li>لا تحط الشعار الأخضر فوق خلفية خضراء.</li><li>لا تضيف ظلالاً أو تأثيرات على الشعار.</li><li>لا تكتب «جاي» بخط آخر بدل ملف الشعار.</li></ul></div></div></div></section>
+<footer>هوية «جاي» · دورك جاي.. وأنت مرتاح</footer>
+</body></html>
+`;
+}
+
+(async () => {
+  colorFiles();
+  // infographics live with the kit so the page and the ZIP work on their own
+  fs.mkdirSync(rel("infographics"), { recursive: true });
+  for (const [f] of IG) fs.copyFileSync(path.join(R, "site/infographics", `${f}.png`), rel("infographics", `${f}.png`));
+  const b = await chromium.launch();
+  const p = await b.newPage();
+  for (const l of LOGOS) {
+    const svg = fs.readFileSync(rel(`${l.file}.svg`), "utf8");
+    const vb = svg.match(/viewBox="([\d.\s-]+)"/)[1].split(/\s+/).map(Number);
+    const h = Math.round(l.w * vb[3] / vb[2]);
+    await p.setViewportSize({ width: l.w, height: h });
+    await p.setContent(`<body style="margin:0;background:transparent"><img style="display:block;width:${l.w}px;height:${h}px" src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}"></body>`);
+    await p.waitForTimeout(80);
+    await p.screenshot({ path: rel("png", `${l.file}.png`), omitBackground: true, clip: { x: 0, y: 0, width: l.w, height: h } });
+  }
+  fs.writeFileSync(rel("index.html"), guideHtml());
+  await p.setViewportSize({ width: 1200, height: 900 });
+  await p.goto("file://" + rel("index.html"));
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForTimeout(500);
+  await p.pdf({ path: rel("jay-brand-guide.pdf"), format: "A4", printBackground: true, margin: { top: "10mm", bottom: "10mm", left: "8mm", right: "8mm" } });
+  await b.close();
+  const zip = rel("jay-brand-kit.zip");
+  if (fs.existsSync(zip)) fs.unlinkSync(zip);
+  execFileSync("zip", ["-qr", zip, ".", "-x", "tools/*", "jay-brand-kit.zip"], { cwd: B });
+  console.log("kit:", (fs.statSync(zip).size / 1048576).toFixed(1), "MB");
+})();

@@ -1,6 +1,7 @@
 // Builds a ready-to-deploy Netlify project (static app + functions + Netlify Database migrations) from this repository.
 //   node dawri/deploy/netlify/assemble.mjs <out-dir> [--site-url https://x.netlify.app] [--vapid-public KEY] [--no-seed] [--keep-demo]
 // Nothing secret is written: DAWRI_JWT_SECRET, CRON_SECRET and VAPID_PRIVATE_KEY live in the Netlify environment.
+import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,7 +38,9 @@ if (existsSync(join(repo, "site/index.html"))) {
 }
 // social media studio and the brand kit (logos, profile pictures, ready post templates)
 if (existsSync(join(repo, "site/studio/index.html"))) cpSync(join(repo, "site/studio"), join(pub, "studio"), { recursive: true });
-if (existsSync(join(repo, "brand"))) cpSync(join(repo, "brand"), join(pub, "brand"), { recursive: true, filter: (p) => !/studio-ui\.png$/.test(p) });
+// the brand kit ZIP and PDF are generated (not in git): build them when missing
+if (existsSync(join(repo, "brand/tools/build-kit.cjs")) && !existsSync(join(repo, "brand/jay-brand-kit.zip"))) execFileSync("node", ["brand/tools/build-kit.cjs"], { cwd: repo, stdio: "inherit" });
+if (existsSync(join(repo, "brand"))) cpSync(join(repo, "brand"), join(pub, "brand"), { recursive: true, filter: (p) => !/studio-ui\.png$|[\\/]tools([\\/]|$)/.test(p) });
 if (existsSync(join(repo, "site/infographics"))) cpSync(join(repo, "site/infographics"), join(pub, "brand/infographics"), { recursive: true });
 // SPA fallback, but never for the API routes
 writeFileSync(join(pub, "_redirects"), "/*    /index.html   200\n");

@@ -17,7 +17,7 @@ A change is not done until everything that describes it is updated, published, a
    - `competitors.html`: comparison rows.
    - `readiness.html`: date, test counts, «أهم ما نُفّذ», items and suggestions, the runbook, and «ما أحتاجه منك».
    - `social.src.html`: the post studio.
-   - `brand/`: logos and the brand guide.
+   - `brand/`: logos and the brand guide. After changing any brand file, logo or infographic, run `node brand/tools/build-kit.cjs`. It rebuilds the PNGs, `index.html` (served at `/brand/`), the PDF guide and `jay-brand-kit.zip`; the ZIP and PDF are gitignored.
    - Then run `bash build.sh`.
 3. **Republish the artifacts**, using the same file path so the URL stays:
 

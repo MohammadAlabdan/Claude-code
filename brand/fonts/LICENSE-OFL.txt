@@ -1,0 +1,4 @@
+Readex Pro and IBM Plex Sans Arabic are licensed under the SIL Open Font License, Version 1.1.
+You may use, embed and redistribute them freely, including in commercial work. They may not be sold on their own.
+Full text: https://openfontlicense.org
+Sources: https://fonts.google.com/specimen/Readex+Pro · https://fonts.google.com/specimen/IBM+Plex+Sans+Arabic
