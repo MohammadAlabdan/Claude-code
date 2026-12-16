@@ -24,6 +24,18 @@ export function quarterHour(hour: number, minute: number): string {
   return `${String(hour).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
+/**
+ * Instants to check for due summaries, newest first: this quarter-hour and the ones in the past hour.
+ * The job runs hourly on Netlify, so a shop whose summary time is 22:15 is picked up by the 23:01 run.
+ * The fifth one overlaps the previous run, which covers a late start or one failed attempt.
+ */
+export function summarySlots(now: Date = new Date(), quarters = 5): { at: string; date: string }[] {
+  return Array.from({ length: quarters }, (_, i) => {
+    const at = new Date(now.getTime() - i * 15 * 60_000);
+    return { at: at.toISOString(), date: riyadhParts(at).date };
+  });
+}
+
 /** Round to the nearest 5 minutes, never below 5 (same rule as SQL round_estimate). */
 export function roundEstimate(minutes: number): number {
   return Math.max(5, Math.round(minutes / 5) * 5);

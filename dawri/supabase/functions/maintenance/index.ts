@@ -1,4 +1,4 @@
-// Cron (every 15 min): day-end cancellation, data retention cleanups, busy-alert re-arming.
+// Cron (hourly on Netlify, every 15 min on Supabase): day-end cancellation, data retention cleanups, busy-alert re-arming.
 import { requireCron } from "../_shared/auth.ts";
 import { broadcast } from "../_shared/broadcast.ts";
 import { rpc } from "../_shared/db.ts";
