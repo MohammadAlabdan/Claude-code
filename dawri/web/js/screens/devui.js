@@ -16,7 +16,7 @@ export async function render({ shell }) {
   line.update(3);
   const tokens = ["--paper", "--sheet", "--ink", "--muted", "--line", "--accent", "--ticket", "--board", "--led", "--danger"];
   shell.content.append(
-    h("div.seg", { role: "group" }, [[null, "تلقائي"], ["light", "فاتح"], ["dark", "داكن"]].map(([v, l]) => h("button", { type: "button", "aria-pressed": String(currentTheme() === v), "data-theme-choice": v ?? "auto", onclick: () => { setTheme(v); location.reload(); } }, l))),
+    h("div.seg", { role: "group" }, [["dark", "داكن"], ["light", "فاتح"], [null, "حسب الجهاز"]].map(([v, l]) => h("button", { type: "button", "aria-pressed": String(currentTheme() === v), "data-theme-choice": v ?? "auto", onclick: () => { setTheme(v); location.reload(); } }, l))),
     card("الألوان", "palette", h("div.gallery-swatch", tokens.map((tk) => h("div", { style: { background: `var(${tk})`, color: ["--ink", "--board", "--accent", "--danger"].includes(tk) ? "var(--paper)" : "var(--ink)" } }, tk)))),
     card("الخطوط", "typography", h("div.display", { style: { fontSize: "2rem" } }, "جاي Readex Pro"), h("p", "IBM Plex Sans Arabic للنصوص"), h("p.hand", "دورك جاي.. وأنت مرتاح"), h("div", { style: { font: "900 2rem var(--f-led)", direction: "ltr" } }, "0123456789")),
     board,

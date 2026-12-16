@@ -1,4 +1,5 @@
 <title>جاي</title>
+<script>(function(){var t=null;try{t=localStorage.getItem("dawri.site.theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||"dark")})();</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="جاي: طابور رقمي للمحلات الصغيرة في السعودية. الزبون يأخذ دوره من جواله ويعيش وقته، وصاحب المحل يكسب زبونه بدل ما يخسره عند الباب. بلا أجهزة ولا تطبيق ولا رسائل مدفوعة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -736,7 +737,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
   var root = document.documentElement;
 
   /* theme toggle (remembered per viewer when storage works) */
-  try { var saved = localStorage.getItem("dawri.site.theme"); if (saved) root.setAttribute("data-theme", saved); } catch(e){}
+  var saved = null; try { saved = localStorage.getItem("dawri.site.theme"); } catch(e){}
+  root.setAttribute("data-theme", saved || "dark");   // dark unless the visitor chose light
   document.getElementById("themeBtn").addEventListener("click", function(){
     var dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme") === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     var next = dark ? "light" : "dark";

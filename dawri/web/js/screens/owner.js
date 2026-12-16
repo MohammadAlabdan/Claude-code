@@ -352,7 +352,7 @@ export async function render(ctx) {
     }
     parts.push(await pageEditor(), await menuEditor(), await newsEditor(), await servicesEditor(), rulesEditor(), await devicesEditor(),
       card("التنبيهات", "bell", h("p.muted.small", "إنذار الزحمة وملخص المساء يوصلونك على هذا الجوال."), h("button.btn.btn-block", { type: "button", onclick: enableOwnerPush }, icon("bell"), "فعّل تنبيهاتي")),
-      card("المظهر", "contrast", h("div.seg", { role: "group" }, [[null, "تلقائي"], ["light", "فاتح"], ["dark", "داكن"]].map(([v, label]) =>
+      card("المظهر", "contrast", h("div.seg", { role: "group" }, [["dark", "داكن"], ["light", "فاتح"], [null, "حسب الجهاز"]].map(([v, label]) =>
         h("button", { type: "button", "aria-pressed": String(currentTheme() === v), "data-theme-choice": v ?? "auto", onclick: (e) => { setTheme(v); e.currentTarget.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); } }, label)))),
       card("سجل الطابور", "history", h("p.muted.small", "كل نداء وتأجيل وغياب مسجّل: مين سوّاه ومتى. يفيدك إذا صار خلاف أو تلاعب."),
         h("button.btn.btn-block", { type: "button", "data-testid": "audit-log", onclick: auditLog }, icon("list-search"), "افتح السجل")),

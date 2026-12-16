@@ -28,6 +28,8 @@ test("screenshots of the main screens, light and dark, 390×844", async ({ brows
   for (const scheme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, serviceWorkers: "block", baseURL: "http://localhost:8899" });
     await ctx.addInitScript(() => localStorage.setItem("dawri.demo.auto", "false"));
+    // dark is the app's default: the light set picks light explicitly
+    if (scheme === "light") await ctx.addInitScript(() => { if (!localStorage.getItem("dawri.theme")) localStorage.setItem("dawri.theme", JSON.stringify("light")); });
     const page = await ctx.newPage();
     const { mirrorCdn } = await import("./cdn.js");
     await mirrorCdn(page);

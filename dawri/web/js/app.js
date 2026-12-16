@@ -11,10 +11,10 @@ export function getApi() {
 }
 
 // ---------- theme ----------
+// dark is the default; null means "auto" (follow the device), which is remembered too
 export function setTheme(theme) {
   if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme;
-  store.set("dawri.theme", theme ?? null);
-  if (!theme) store.del("dawri.theme");
+  store.set("dawri.theme", theme ?? "auto");
 }
 export const currentTheme = () => document.documentElement.dataset.theme ?? null;
 
