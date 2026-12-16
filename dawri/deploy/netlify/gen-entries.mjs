@@ -4,7 +4,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const HTTP = ["customer", "staff", "owner", "onboard", "ai", "admin"];
-export const CRON = { maintenance: "*/15 * * * *", "daily-summary": "1,16,31,46 * * * *" };
+// Hourly and back to back on purpose: each run wakes the database, which then bills until it has been idle for
+// 5 minutes. Every 15 minutes kept it awake around 40% of the day and used most of the monthly credits.
+export const CRON = { maintenance: "0 * * * *", "daily-summary": "1 * * * *" };
 
 export function writeEntries(dir) {
   mkdirSync(dir, { recursive: true });

@@ -1,7 +1,7 @@
 import { assertEquals } from "jsr:@std/assert@1.0.13";
 import {
   busiestSlot, estimateMinutes, hourLabelAr, imageMediaType, median, normalizeSaudiPhone, quarterHour,
-  questSuggestions, quietCouponDraft, quietWindows, riyadhParts, rotatingCode, roundEstimate, summaryTemplate, toArabicDigits, unixMinute,
+  questSuggestions, quietCouponDraft, quietWindows, riyadhParts, rotatingCode, roundEstimate, summarySlots, summaryTemplate, toArabicDigits, unixMinute,
 } from "./logic.ts";
 
 Deno.test("estimate: rounds to nearest 5, never below 5", () => {
@@ -43,6 +43,23 @@ Deno.test("Riyadh time is UTC+3 with no DST", () => {
   assertEquals(riyadhParts(new Date("2026-06-15T09:05:00Z")).hour, 12);
   assertEquals(quarterHour(22, 14), "22:00");
   assertEquals(quarterHour(9, 59), "09:45");
+});
+
+Deno.test("summary slots: hourly runs cover every quarter-hour of the day", () => {
+  const seen = new Set<string>();
+  for (let h = 0; h < 24; h++) {
+    for (const s of summarySlots(new Date(Date.UTC(2026, 11, 17, h, 1)))) {
+      const p = riyadhParts(new Date(s.at));
+      seen.add(quarterHour(p.hour, p.minute));
+    }
+  }
+  assertEquals(seen.size, 96);
+});
+
+Deno.test("summary slots: after midnight, late slots still belong to the previous Riyadh day", () => {
+  // 21:01Z = 00:01 in Riyadh
+  assertEquals(summarySlots(new Date("2026-12-17T21:01:00Z")).map((s) => s.date),
+    ["2026-12-18", "2026-12-17", "2026-12-17", "2026-12-17", "2026-12-17"]);
 });
 
 Deno.test("Saudi phone validation", () => {
