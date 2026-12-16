@@ -252,9 +252,18 @@ const waitingCount = (bid) => db.tickets.filter((t) => t.branch_id === bid && t.
 function busyLevel(b) {
   const st = db.status[b.id];
   if (st?.manual && Date.now() - Date.parse(st.at) < 30 * 60000) return st.manual;
-  const n = waitingCount(b.id);
-  return n <= 2 ? "free" : n <= 6 ? "some" : "busy";
+  return waitLevel(fastestWait(b));
 }
+/** Same as public.branch_fastest_wait: the quickest chair that isn't away, else the quickest service. */
+function fastestWait(b) {
+  const remote = db.services.some((s) => s.branch_id === b.id && s.is_active && s.mode === "remote");
+  const chairs = remote && features(b).includes("preferred_provider") ? demoChairs(b).filter((c) => c.status !== "away") : [];
+  if (chairs.length) return Math.min(...chairs.map((c) => c.estimate_min));
+  const svcs = db.services.filter((s) => s.branch_id === b.id && s.is_active && s.mode !== "dropoff");
+  if (!svcs.length) return 5;
+  return Math.min(...svcs.map((s) => round5(db.tickets.filter((t) => t.service_id === s.id && t.status === "waiting").reduce((a, t) => a + t.party_size, 0) * serviceMinutes(s.id) / providerCount(s))));
+}
+const waitLevel = (m) => (m <= 10 ? "free" : m <= 30 ? "some" : "busy");
 const nowServing = (sid) => Math.max(0, ...db.tickets.filter((t) => t.service_id === sid && t.day === dayOf() && ["called", "serving"].includes(t.status)).map((t) => t.number)) || null;
 
 function activeOffers(b, at = new Date()) {
@@ -951,6 +960,7 @@ export async function createApi() {
         best_time: f.includes("best_time") ? { arrivals: arrivalsMatrix(b), open: openMatrix(b) } : null,
         quests: questsView(b, null),
         chairs: f.includes("preferred_provider") ? demoChairs(b) : [],
+        fastest_min: fastestWait(b),
         news: f.includes("news") ? db.news.filter((n) => n.branch_id === b.id).sort((x, y) => (x.published_at < y.published_at ? 1 : -1)).slice(0, 10) : [],
         server_time: iso(),
       };

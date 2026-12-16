@@ -25,3 +25,6 @@ mkdir -p studio
   cat social.html
   printf '\n</body>\n</html>\n'
 } > studio/index.html
+
+# Sector landing pages (/for/barber/, /for/salon/): site/for/build.cjs → site/for/<sector>/index.html
+node for/build.cjs

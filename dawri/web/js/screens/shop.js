@@ -159,7 +159,9 @@ export async function render(ctx) {
     const today = KEYS[new Date(Date.now() + 3 * 3600000).getUTCDay()];
     const hoursToday = fmtHours(b.hours[today] ?? []);
     const photo = data.page?.photos?.[0];
-    const est = Math.max(0, ...data.services.filter((s) => s.mode === "remote").map((s) => s.estimate_min ?? 0));
+    // One number for the whole page: the fastest way in (same as the «أي واحد · الأسرع» chair and the crowd label).
+    const svcEst = data.services.filter((s) => s.mode !== "dropoff").map((s) => s.estimate_min ?? 5);
+    const est = data.fastest_min ?? (svcEst.length ? Math.min(...svcEst) : 5);
 
     fill(root, 
       pulse(b, f, photo, hoursToday, est),
@@ -283,6 +285,7 @@ export async function render(ctx) {
         h("span.p-dot", { "aria-hidden": "true" }),
         h("div.grow",
           h("b.p-title", t(`pulse.${level}.title`)),
+          level !== "closed" && remote.length ? h("p.p-fast", { "data-testid": "fastest-wait" }, t("pulse.fastest", { m: num(est || 5) })) : null,
           h("p.p-line", level === "closed"
             ? (b.next_open_at ? t("pulse.closed.line_at", { time: time(b.next_open_at) }) : t("pulse.closed.line"))
             : t(`pulse.${level}.line`, { n: num(b.waiting), m: num(est || 5) }))),

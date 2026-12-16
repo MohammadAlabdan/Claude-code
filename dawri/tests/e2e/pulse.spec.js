@@ -16,6 +16,9 @@ test("shop pulse: live crowd, «نبّهني لما تهدأ» fires once the li
   await page.goto("/s/aseel2026?stay");
   const pulse = page.getByTestId("shop-header");
   await expect(pulse).toHaveClass(/lv-(some|busy)/);
+  // one wait story: the headline minutes are the same as the «أي واحد · الأسرع» chair
+  const fast = (await page.getByTestId("fastest-wait").innerText()).match(/[٠-٩0-9]+/)[0];
+  await expect(page.locator(".chair.any .chair-wait")).toContainText(fast);
   const waiting = digits(await page.getByTestId("fadeet-line").locator("b").innerText());
   expect(waiting).toBeGreaterThanOrEqual(4);
   await expect(page.getByTestId("pulse-join")).toBeVisible();

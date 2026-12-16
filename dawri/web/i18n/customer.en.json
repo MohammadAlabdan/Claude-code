@@ -213,9 +213,9 @@
  "gift.extras_sub": "Ask now and staff will have it before your turn",
  "gift.title_one": "A surprise is waiting for you",
  "pulse.free.title": "Calm right now 🌿",
- "pulse.free.line": "Come whenever you like, there's hardly anyone ahead of you",
+ "pulse.free.line": "Come whenever you like, the wait is short",
  "pulse.some.title": "A little busy",
- "pulse.some.line": "{n} ahead, about {m} min. Take your turn from where you are",
+ "pulse.some.line": "Take your turn from where you are and come in your own time",
  "pulse.busy.title": "Busy right now",
  "pulse.busy.line": "Don't wait at the door: take your turn from where you are, or let us tell you when it calms down",
  "pulse.closed.title": "Closed right now",
@@ -284,5 +284,6 @@
  "travel.arrived_on": "You're here ✓ the staff can see it",
  "travel.saved": "Done, we'll alert you {m}+ minutes ahead",
  "travel.saved_here": "Done, we'll alert you when you're next",
- "travel.leave_now": "Leave now 🚗 your turn in about {m} min"
+ "travel.leave_now": "Leave now 🚗 your turn in about {m} min",
+ "pulse.fastest": "Fastest turn in about {m} min"
 }

@@ -46,8 +46,18 @@ export function requireSession(ctx, { title = "دخول صاحب المحل", le
     fill(shell.content, 
       h("section.card.center", { style: { justifyItems: "center" } }, h("img.hero-logo", { src: "./assets/logo.svg", alt: "" }), h("h2", title), h("p.muted", lead)),
       h("section.card", form),
-      api.demo || api.demoAccounts ? h("section.card", h("div.card-head", icon("flask"), h("h3", "حسابات تجريبية")), h("p.muted.small", "كلمة المرور لكل الحسابات: Dawri-Demo-2026"),
-        h("div.stack", [["barber@demo.dawri.app", "حلاق الأصيل · المتكاملة"], ["cafe@demo.dawri.app", "مقهى الركن · النمو"], ["wash@demo.dawri.app", "مغسلة اللمعة · الأساسية"], ["admin@demo.dawri.app", "مدير المنصة"]]
-          .map(([em, label]) => h("button.btn.btn-block", { type: "button", "data-demo-login": em, onclick: async () => { resolve(await api.auth.signIn(em, "Dawri-Demo-2026")); } }, label)))) : null);
+      demoCard());
+    function demoCard() {
+    if (!(api.demo || api.demoAccounts)) return null;
+    // Signup pages are for real shops: send visitors to the live signup instead of demo accounts.
+    if (signupFirst) return h("section.card", h("div.card-head", icon("info-circle"), h("h3", "هذه نسخة للعرض فقط")),
+      h("p.muted.small", "البيانات هنا أمثلة ولا تُحفظ. لتسجيل محلك فعلياً افتح صفحة التسجيل الحقيقية."),
+      h("a.btn.btn-primary.btn-block", { href: "https://jay-live.netlify.app/start" + location.search, "data-real-signup": "" }, "سجّل محلك الحقيقي ←"));
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const accounts = [["barber@demo.dawri.app", "حلاق الأصيل · المتكاملة"], ["cafe@demo.dawri.app", "مقهى الركن · النمو"], ["wash@demo.dawri.app", "مغسلة اللمعة · الأساسية"]];
+    if (local) accounts.push(["admin@demo.dawri.app", "مدير المنصة"]);
+    return h("section.card", h("div.card-head", icon("flask"), h("h3", "حسابات تجريبية (للعرض فقط)")), h("p.muted.small", "كلمة المرور لكل الحسابات: Dawri-Demo-2026"),
+      h("div.stack", accounts.map(([em, label]) => h("button.btn.btn-block", { type: "button", "data-demo-login": em, onclick: async () => { resolve(await api.auth.signIn(em, "Dawri-Demo-2026")); } }, label))));
+  }
   });
 }

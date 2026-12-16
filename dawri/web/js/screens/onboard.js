@@ -27,6 +27,9 @@ export async function render(ctx) {
   const save = () => store.set("dawri.onboard.draft", data);
   const fromQuote = new URLSearchParams(location.search).get("quote");
   if (fromQuote && /^[0-9a-f]{36}$/.test(fromQuote)) store.set("dawri.quote", fromQuote);
+  // Sector landing pages link here with ?category=<key> so the first step comes pre-picked.
+  const fromSector = new URLSearchParams(location.search).get("category");
+  if (fromSector && !data.category && ACTIVITIES.some((a) => a[0] === fromSector)) data.category = fromSector;
   let step = 0;
   const steps = [activity, name, services, hours, language, finish];
 
