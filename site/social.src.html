@@ -48,6 +48,8 @@ header p{margin:0;color:var(--muted);font-size:.92rem}
 .meta{font-size:.82rem;color:var(--muted);text-align:center}
 .hint{font-size:.82rem;color:var(--muted);margin:0}
 [hidden]{display:none!important}
+.stack-c{display:grid;gap:6px}.stack-c b{font:600 .86rem var(--f-display)}
+.field textarea[readonly]{background:color-mix(in srgb,var(--accent) 6%,var(--bg))}
 .modal{position:fixed;inset:0;background:rgba(6,18,17,.72);display:grid;place-items:center;padding:24px;z-index:30}
 .modal .box{background:var(--panel);border-radius:18px;padding:16px;max-width:min(560px,100%);display:grid;gap:10px;max-height:90vh;overflow:auto}
 .modal img{max-height:62vh;width:auto;margin:0 auto;border-radius:8px}
@@ -62,6 +64,9 @@ header p{margin:0;color:var(--muted);font-size:.92rem}
 
   <div class="studio">
     <form class="panel" id="form" autocomplete="off">
+      <div class="group"><span>حملات جاهزة</span><div id="campaigns" class="stack-c"></div></div>
+      <div class="field" id="f-caption" hidden><span>نص المنشور (الكابشن) جاهز</span><textarea id="caption" rows="6" readonly></textarea>
+        <div class="row"><button class="btn ghost" type="button" id="copyCap">انسخ النص</button><span class="hint" id="copied" hidden>تم النسخ ✓</span></div></div>
       <div class="group"><span>المنصة والمقاس</span><div class="chips" id="formats"></div></div>
       <div class="group"><span>القالب</span><div class="chips" id="layouts"></div></div>
       <div class="group"><span>الألوان</span><div class="chips" id="themes"></div></div>
@@ -128,6 +133,8 @@ const SAMPLES = {
   blank: {},
   steps: { kicker: "كيف يشتغل؟", title: "دورك في ثلاث خطوات", gold: "ثلاث خطوات", body: "امسح الكود بكاميرا جوالك\nاختر الخدمة والكرسي\nخذ رقمك ونبّهك قبل دورك" },
 };
+// Ready campaigns: one tap loads the post (layout, colours, size, text); the caption is ready to copy.
+const CAMPAIGNS = [{ id: "cafe", name: "حملة المقاهي ☕", handle: "jay-live.netlify.app/for/cafe", posts: [{"id": "c1", "name": "تعبت على كل فنجان", "layout": "announce", "theme": "teal", "format": "ig-post", "texts": {"kicker": "لصاحب المقهى", "title": "تعبت على كل فنجان…\nلا تخلّ دقيقة انتظار تضيّعه", "gold": "تضيّعه", "body": "الزبون يدفع ويجلس، وجواله يرن لما يجهز طلبه. بدون أجهزة، وبدون ما تغيّر نظام الكاشير.", "cta": "جرّب أسبوعين مجاناً"}, "caption": "اخترت البن حبة حبة، وضبطت الإضاءة، وسهرت على المنيو.\nلا تخلّ الدقائق اللي بين الدفع والفنجان تخرّب كل هذا ☕\n\nمع «جاي»: الزبون يدفع ويجلس، وجواله يرن لما يجهز طلبه.\n\njay-live.netlify.app/for/cafe\n#جاي #مقاهي #قهوة_مختصة #مقاهي_الرياض #صاحب_مقهى #باريستا"}, {"id": "c2", "name": "الانتظار فوضى", "layout": "quote", "theme": "cream", "format": "ig-post", "texts": {"title": "القهوة ممتازة…\nبس الانتظار فوضى", "gold": "فوضى", "body": "تقييم ما تبي تقرأه عن مقهاك"}, "caption": "أصعب تقييم: اللي يمدح قهوتك ويشتكي من الانتظار.\nلأن القهوة تعبك… والانتظار هو اللي ضيّعها.\n\n«جاي» يخلّي زبونك يجلس مرتاح، وجواله يرن لما يجهز طلبه.\n\njay-live.netlify.app/for/cafe\n#جاي #مقاهي #قهوة_مختصة #مقاهي_الرياض #صاحب_مقهى #باريستا"}, {"id": "c3", "name": "٤٧؟", "layout": "stat", "theme": "teal", "format": "ig-post", "texts": {"number": "٤٧؟", "title": "ينادي الباريستا… وصاحب الطلب ما سمع، والفنجان يبرد على البار", "body": "مع «جاي»: جواله يرن بدل الصراخ"}, "caption": "«٤٧!… ٤٧؟»\nكم فنجان برد على البار وصاحبه ما سمع؟\n\nالباريستا يكتب الرقم ويضغط «جاهز»، وجوال الزبون يرن. بدون صراخ، وبدون زحمة عند الكاونتر.\n\njay-live.netlify.app/for/cafe\n#جاي #مقاهي #قهوة_مختصة #مقاهي_الرياض #صاحب_مقهى #باريستا"}, {"id": "c4", "name": "اللي ما يشتكي", "layout": "announce", "theme": "gold", "format": "ig-post", "texts": {"kicker": "الحقيقة اللي ما أحد يقولها", "title": "أغلى زبون تخسره…\nهو اللي ما يشتكي", "gold": "يشتكي", "body": "يشوف الزحمة من الزجاج، ويرجع لسيارته بهدوء، ويتعوّد على غيرك.", "cta": "احسب كم يطلع من بابك"}, "caption": "ما يكتب لك تقييم، وما يقول «زحمة».\nيطلع بهدوء… ويروح للمقهى اللي جنبك.\n\nاحسبها بأرقامك: كم يطلع من بابك كل شهر بصمت؟ الحاسبة في الرابط 👇\n\njay-live.netlify.app/for/cafe\n#جاي #مقاهي #قهوة_مختصة #مقاهي_الرياض #صاحب_مقهى #باريستا"}, {"id": "c5", "name": "ثلاث خطوات", "layout": "steps", "theme": "teal", "format": "ig-post", "texts": {"kicker": "ادفع وانتظر", "title": "ثلاث خطوات…\nونظام الكاشير ما يتغيّر", "gold": "يتغيّر", "body": "يدفع ويمسح الـQR ويكتب رقم طلبه\nالباريستا يكتب الرقم ويضغط «جاهز»\nجواله يرن: «طلبك جاهز» ☕"}, "caption": "رقم الطلب اللي يطلع على فاتورتك اليوم، هو نفسه اللي يتابعه الزبون في جواله.\nما تغيّر الكاشير، وما تشتري أجهزة، وجاهز في ١٠ دقائق.\n\njay-live.netlify.app/for/cafe\n#جاي #مقاهي #قهوة_مختصة #مقاهي_الرياض #صاحب_مقهى #باريستا"}, {"id": "c6", "name": "الكاونتر للطلب", "layout": "tip", "theme": "cream", "format": "ig-post", "texts": {"number": "١", "title": "خلّ الكاونتر للطلب…\nمو للانتظار", "gold": "للانتظار", "body": "لما الزبون يعرف إن جواله بيرن، يجلس بدل ما يوقف قدّام البار، والباريستا يشتغل بهدوء."}, "caption": "نصيحة لكل صاحب مقهى:\nالزحمة عند البار تخوّف اللي برّا، وتوتّر الباريستا اللي جوّا.\n\nخلّ الزبون يجلس، وخلّ جواله يناديه.\n\njay-live.netlify.app/for/cafe\n#جاي #مقاهي #قهوة_مختصة #مقاهي_الرياض #صاحب_مقهى #باريستا"}, {"id": "c7", "name": "أقل من فنجان", "layout": "stat", "theme": "gold", "format": "ig-post", "texts": {"number": "١٩٩", "title": "ريال في الشهر…\nأقل من سعر فنجان في اليوم", "body": "أسبوعين مجاناً · بدون بطاقة · جاهز في ١٠ دقائق"}, "caption": "اشتراك «جاي» يبدأ من ١٩٩ ريال في الشهر للفرع.\nيعني أقل من سعر فنجان واحد في اليوم.\n\nجرّبه أسبوعين في ذروتك مجاناً، بدون بطاقة.\n\njay-live.netlify.app/for/cafe\n#جاي #مقاهي #قهوة_مختصة #مقاهي_الرياض #صاحب_مقهى #باريستا"}, {"id": "c8", "name": "أضاف كرواسون", "layout": "announce", "theme": "teal", "format": "ig-post", "texts": {"kicker": "وقت الانتظار يكسّب", "title": "وهو ينتظر…\nأضاف كرواسون", "gold": "كرواسون", "body": "منيوك بالصور في جواله وهو جالس، ومفاجأة «قهوة الأسبوع» ترجّعه لك الأسبوع الجاي.", "cta": "شوف كيف يشتغل"}, "caption": "الزبون جالس وجواله بيده… هذي أحسن لحظة تقول له وش عندك.\nمنيوك بالصور، وتحدّيات ومفاجآت ترجّعه لك (باقة النمو).\n\njay-live.netlify.app/for/cafe\n#جاي #مقاهي #قهوة_مختصة #مقاهي_الرياض #صاحب_مقهى #باريستا"}, {"id": "c9", "name": "حلم سهرت عليه", "layout": "announce", "theme": "cream", "format": "ig-post", "texts": {"kicker": "كلمة لك", "title": "مقهاك مو مجرد مشروع…\nهو حلم سهرت عليه", "gold": "حلم", "body": "«جاي» ما يسوي قهوتك. بس يخلّي كل فنجان يوصل لصاحبه وهو حار.", "cta": "ابدأ مجاناً"}, "caption": "كل شي في مقهاك اخترته بنفسك: البن، والكوب، والموسيقى، وحتى ريحة المكان.\nالشي الوحيد اللي ما كان بيدك… هو الدقائق اللي بين الدفع والفنجان.\n\nجرّب «جاي» أسبوعين مجاناً.\n\njay-live.netlify.app/for/cafe\n#جاي #مقاهي #قهوة_مختصة #مقاهي_الرياض #صاحب_مقهى #باريستا"}, {"id": "s1", "name": "ستوري: تعبت على كل فنجان", "layout": "announce", "theme": "teal", "format": "story", "texts": {"kicker": "لصاحب المقهى", "title": "تعبت على كل فنجان…\nلا تخلّ دقيقة انتظار تضيّعه", "gold": "تضيّعه", "body": "الزبون يدفع ويجلس، وجواله يرن لما يجهز طلبه. بدون أجهزة، وبدون ما تغيّر نظام الكاشير.", "cta": "جرّب أسبوعين مجاناً"}, "caption": "سوايب للرابط 👆 جرّب «جاي» في مقهاك أسبوعين مجاناً.\n\njay-live.netlify.app/for/cafe\n#جاي #مقاهي #قهوة_مختصة #مقاهي_الرياض #صاحب_مقهى #باريستا"}, {"id": "s2", "name": "ستوري: فتح الباب وقفله", "layout": "stat", "theme": "teal", "format": "story", "texts": {"number": "٩:٤٤", "title": "زبون فتح الباب…\nشاف الزحمة…\nوقفله", "body": "ما قال لك شي. بس ما رجع. مع «جاي» يدفع ويجلس، وجواله يرن لما يجهز طلبه."}, "caption": "ليلة خميس، الساعة ٩:٤٤… كم مرة صارت عندك؟ 👆 الرابط\n\njay-live.netlify.app/for/cafe\n#جاي #مقاهي #قهوة_مختصة #مقاهي_الرياض #صاحب_مقهى #باريستا"}] }];
 const DEFAULTS = { format: "ig-post", layout: "announce", theme: "teal", handle: "jay-live.netlify.app", safe: true };
 
 const $ = (id) => document.getElementById(id);
@@ -290,7 +297,7 @@ function render(forExport = false) {
     footer(W, H - (bottom - P * 1.6), P, s, th);
     const cw = wide ? W * .56 : W - P * 2 - (safe.left || 0) * s * .5;
     const x = W - P, areaTop = hy + 40 * s, areaBot = H - bottom - 30 * s;
-    let big = F.id === "story" ? 1.5 : 1;
+    let big = F.id === "story" ? 1.5 : 1.3;   // start large and shrink until it fits
     let ch = content(t, L, x, 0, cw, s, th, false, "right", big);
     while (ch > areaBot - areaTop && big > .55) { big -= .05; ch = content(t, L, x, 0, cw, s, th, false, "right", big); }
     content(t, L, x, areaTop + Math.max(0, (areaBot - areaTop - ch) / 2), cw, s, th, true, "right", big);
@@ -319,7 +326,33 @@ function chips(el, items, key, label) {
     return b;
   }));
 }
+function campaigns() {
+  $("campaigns").replaceChildren(...CAMPAIGNS.map((c) => {
+    const wrap = document.createElement("div"); wrap.className = "stack-c";
+    const t = document.createElement("b"); t.textContent = c.name;
+    const row = document.createElement("div"); row.className = "chips";
+    row.append(...c.posts.map((p, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = "post-" + p.id;
+      b.setAttribute("aria-pressed", String(st.preset === p.id));
+      b.textContent = (p.format === "story" ? "" : "١٢٣٤٥٦٧٨٩"[i] + " · ") + p.name;
+      b.onclick = () => {
+        Object.assign(st, { layout: p.layout, theme: p.theme, format: p.format, handle: c.handle, preset: p.id });
+        st.texts[p.layout] = Object.assign({}, p.texts); save(); sync();
+      };
+      return b;
+    }));
+    wrap.append(t, row); return wrap;
+  }));
+  const p = CAMPAIGNS.flatMap((c) => c.posts).find((x) => x.id === st.preset);
+  $("f-caption").hidden = !p; $("caption").value = p ? p.caption : "";
+}
+$("copyCap").onclick = async () => {
+  const ta = $("caption");
+  try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.focus(); ta.select(); try { document.execCommand("copy"); } catch (x) { /* the text stays selected */ } }
+  $("copied").hidden = false; setTimeout(() => { $("copied").hidden = true; }, 1800);
+};
 function sync() {
+  campaigns();
   chips($("formats"), FORMATS, "format", (f) => `${f.name}<small>${f.size[0]}×${f.size[1]}</small>`);
   chips($("layouts"), LAYOUTS, "layout", (l) => l.name);
   chips($("themes"), THEMES, "theme", (t) => `<span><i class="swatch" style="background:${t.bg}"></i>${t.name}</span>`);
@@ -333,14 +366,14 @@ function sync() {
 for (const k of ["kicker", "number", "title", "gold", "body", "cta"]) $(k).addEventListener("input", (e) => { st.texts[st.layout][k] = e.target.value; save(); render(); });
 $("handle").addEventListener("input", (e) => { st.handle = e.target.value; save(); render(); });
 $("safe").addEventListener("change", (e) => { st.safe = e.target.checked; save(); render(); });
-$("reset").onclick = () => { st.texts[st.layout] = Object.assign({}, SAMPLES[st.layout]); save(); sync(); };
+$("reset").onclick = () => { st.texts[st.layout] = Object.assign({}, SAMPLES[st.layout]); st.preset = null; save(); sync(); };
 $("form").addEventListener("submit", (e) => {
   e.preventDefault();
   render(true);
   cv.toBlob(async (blob) => {
     render();
     if (!blob) return;
-    const name = `jay-${st.format}-${st.layout}.png`;
+    const name = st.preset ? `jay-cafe-${st.preset}-${st.format}.png` : `jay-${st.format}-${st.layout}.png`;
     // inside Claude: the viewer confirms the save; on the website: a normal download
     if (downloads) {
       try { await downloads.save({ filename: name, data: blob }); return; }
