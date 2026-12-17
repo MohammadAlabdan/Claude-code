@@ -76,6 +76,7 @@ function makeShell(lang, demo) {
   }
   fill(appEl, demo ? h("div.demo-strip", { role: "note" }, "وضع تجريبي · بيانات للعرض فقط") : null, offline, top, content, tabbar);
   appEl.classList.remove("has-tabs", "wide");
+  delete document.documentElement.dataset.sector;   // each screen sets its shop's colour again
   document.documentElement.lang = lang;
   document.documentElement.dir = langDir(lang);
   return {

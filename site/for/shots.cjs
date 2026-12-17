@@ -16,6 +16,7 @@ async function mirror(ctx) {
     route.fulfill({ status: 200, contentType: type, body: fs.readFileSync(file) });
   });
 }
+const afternoon = () => { const d = new Date(); d.setUTCHours(14, 0, 0, 0); return d; };
 const BASE = process.env.BASE || "http://localhost:8899";
 const out = (f) => path.join(__dirname, "img", f);
 
@@ -30,6 +31,7 @@ const SALON = (db) => {
 
 async function sector(browser, key, mutate) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: "dark" });
+  await ctx.clock.install({ time: afternoon() });   // shops take numbers until half an hour before closing: shoot at 5 pm Riyadh
   await ctx.addInitScript(() => { localStorage.setItem("dawri.demo.auto", "false"); localStorage.setItem("dawri.theme", '"dark"'); });
   await mirror(ctx);
   // marketing shots: hide the «وضع تجريبي» strip (the page says these are demo screens)
@@ -60,6 +62,7 @@ async function sector(browser, key, mutate) {
 
 async function newCtx(browser) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: "dark" });
+  await ctx.clock.install({ time: afternoon() });   // shops take numbers until half an hour before closing: shoot at 5 pm Riyadh
   await ctx.addInitScript(() => { localStorage.setItem("dawri.demo.auto", "false"); localStorage.setItem("dawri.theme", '"dark"'); });
   await mirror(ctx);
   await ctx.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {

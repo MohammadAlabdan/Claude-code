@@ -1,5 +1,5 @@
 // Staff app /staff (paired device, no account). One-hand controls, device language, offline action queue.
-import { h, icon, card, store, skeleton, vibrate, fill } from "../ui/dom.js";
+import { h, icon, card, store, skeleton, vibrate, fill, setSector } from "../ui/dom.js";
 import { t, num, errorText, lang, langDir } from "../i18n.js";
 import { NowServingBoard, BusyPill } from "../ui/components.js";
 import { openSheet } from "../ui/sheet.js";
@@ -21,7 +21,7 @@ export async function render(ctx) {
 
   shell.content.append(...skeleton(3));
   let state;
-  try { state = await api.staff("state"); } catch (e) {
+  try { state = await api.staff("state"); setSector(state.branch?.category); } catch (e) {
     if (e.code === "device_unpaired") { store.del("dawri.device"); return unpaired(); }
     fill(shell.content, h("div.empty", icon("wifi-off"), h("p", errorText(e)), h("button.btn", { type: "button", onclick: ctx.rerender }, t("action.retry"))));
     return;

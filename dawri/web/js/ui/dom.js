@@ -53,3 +53,10 @@ export const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } },
   del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
 };
+
+/** The shop's colour by activity: women's salons mauve, car washes aqua, cafés coffee. Barbers and everything else keep the brand teal. */
+const SECTORS = { salon: "salon", carwash: "carwash", cafe: "cafe" };
+export function setSector(category) {
+  const s = SECTORS[category];
+  if (s) document.documentElement.dataset.sector = s; else delete document.documentElement.dataset.sector;
+}

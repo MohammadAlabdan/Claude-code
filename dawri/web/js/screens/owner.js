@@ -1,5 +1,5 @@
 // Owner app /owner/{home|queue|offers|pulse|settings}. Arabic only. Locked features show a lock card, never a broken button.
-import { h, icon, card, store, skeleton, empty, fill } from "../ui/dom.js";
+import { h, icon, card, store, skeleton, empty, fill, setSector } from "../ui/dom.js";
 import { num, time, date, errorText, WEEKDAYS, hourLabel } from "../i18n.js";
 import { BusyPill, LockedCard } from "../ui/components.js";
 import { openSheet, confirmSheet } from "../ui/sheet.js";
@@ -64,6 +64,7 @@ export async function render(ctx) {
   const branches = ov.businesses.flatMap((b) => b.branches.map((br) => ({ ...br, business: b })));
   let br = branches.find((x) => x.id === store.get("dawri.owner.branch")) ?? branches[0];
   const bz = br.business;
+  setSector(bz.category);
   const f = br.features;
   const has = (x) => f.includes(x);
   shell.setTitle(bz.name);

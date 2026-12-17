@@ -27,6 +27,7 @@ test("no horizontal scroll at 360 px on any route", async ({ page }) => {
 test("screenshots of the main screens, light and dark, 390×844", async ({ browser }) => {
   for (const scheme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, serviceWorkers: "block", baseURL: "http://localhost:8899" });
+    { const at = new Date(); at.setUTCHours(14, 0, 0, 0); await ctx.clock.install({ time: at }); }   // open hours, whatever the real time
     await ctx.addInitScript(() => localStorage.setItem("dawri.demo.auto", "false"));
     // dark is the app's default: the light set picks light explicitly
     if (scheme === "light") await ctx.addInitScript(() => { if (!localStorage.getItem("dawri.theme")) localStorage.setItem("dawri.theme", JSON.stringify("light")); });

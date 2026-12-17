@@ -653,7 +653,7 @@ function staffAction(d, action, body) {
     case "state":
       return {
         device: { id: d.id, label: d.label, language: d.language, provider_id: d.provider_id },
-        branch: { id: b.id, public_id: b.public_id, name: b.name, busy_level: busyLevel(b), manual_busy: db.status[b.id]?.manual ?? null, open: openState(b).open, settings: settings(b), features: features(b) },
+        branch: { id: b.id, public_id: b.public_id, name: b.name, category: biz(b).category, busy_level: busyLevel(b), manual_busy: db.status[b.id]?.manual ?? null, open: openState(b).open, settings: settings(b), features: features(b) },
         services: db.services.filter((s) => s.branch_id === b.id && s.is_active).sort((x, y) => x.sort - y.sort)
           .map((s) => ({ id: s.id, name: s.name, mode: s.mode, avg_minutes: s.avg_minutes, now_serving: nowServing(s.id), waiting: db.tickets.filter((t) => t.service_id === s.id && t.status === "waiting").length })),
         providers: db.providers.filter((p) => p.branch_id === b.id && p.is_active).map((p) => ({ id: p.id, name: p.display_name, service_ids: p.service_ids })),

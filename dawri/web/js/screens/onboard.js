@@ -1,5 +1,5 @@
 // Self-setup wizard /start: one question per screen, ~10 minutes, ends with shop link, poster and staff pairing QR.
-import { h, icon, store, fill } from "../ui/dom.js";
+import { h, icon, store, fill, setSector } from "../ui/dom.js";
 import { num, errorText, WEEKDAYS } from "../i18n.js";
 import { toast } from "../ui/toast.js";
 import { QR } from "../ui/qr.js";
@@ -30,6 +30,7 @@ export async function render(ctx) {
   // Sector landing pages link here with ?category=<key> so the first step comes pre-picked.
   const fromSector = new URLSearchParams(location.search).get("category");
   if (fromSector && !data.category && ACTIVITIES.some((a) => a[0] === fromSector)) data.category = fromSector;
+  setSector(data.category);
   let step = 0;
   const steps = [activity, name, services, hours, language, finish];
 
@@ -49,7 +50,7 @@ export async function render(ctx) {
 
   function activity() {
     const grid = h("div.grid2", ACTIVITIES.map(([k, label, ic]) => h("button.chip", { type: "button", "aria-pressed": String(data.category === k), "data-category": k, style: { minHeight: "64px", borderRadius: "16px", display: "flex", gap: "8px", justifyContent: "center", alignItems: "center" },
-      onclick: (e) => { data.category = k; grid.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c === e.currentTarget))); } }, icon(ic), label)));
+      onclick: (e) => { data.category = k; setSector(k); grid.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c === e.currentTarget))); } }, icon(ic), label)));
     frame("وش نوع نشاطك؟", "نختار لك وضع العمل المناسب، وتقدر تغيّره بعدين.", grid, { onNext: () => (data.category ? null : "اختر نوع النشاط") });
   }
 

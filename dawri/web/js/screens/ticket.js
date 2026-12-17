@@ -1,5 +1,5 @@
 // Ticket page /t/{token} (and /c/{claim} for dropoff claim links). Live via Broadcast + 20 s polling.
-import { h, icon, card, store, skeleton, vibrate, fill } from "../ui/dom.js";
+import { h, icon, card, store, skeleton, vibrate, fill, setSector } from "../ui/dom.js";
 import { t, num, errorText, lang } from "../i18n.js";
 import { TicketCard, NowServingBoard, QueueLine, StageTracker } from "../ui/components.js";
 import { QuestCard, GiftCard, ExtraRow, pickGifts } from "../ui/quest.js";
@@ -34,6 +34,7 @@ export async function render(ctx) {
 
   async function load() {
     tk = await api.publicTicket(token);
+    setSector(tk.category);
     store.set(`dawri.ticket.${tk.branch.public_id}`, token);
     paint();
     react();

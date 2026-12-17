@@ -1,5 +1,5 @@
 // Customer shop page /s/{public_id}: busy status, services with mode-specific actions, offers, menu, page, Q&A.
-import { h, icon, card, store, skeleton, vibrate, fill } from "../ui/dom.js";
+import { h, icon, card, store, skeleton, vibrate, fill, setSector } from "../ui/dom.js";
 import { t, num, time, errorText, hourLabel, WEEKDAYS, lang } from "../i18n.js";
 import { BusyPill, LockedCard } from "../ui/components.js";
 import { openSheet } from "../ui/sheet.js";
@@ -79,6 +79,7 @@ export async function render(ctx) {
   const root = h("div.stack", { style: { gap: "16px" } });
   const load = async () => {
     data = await api.publicBranch(publicId);
+    setSector(data.branch.category);
     checkWatch();
     paint();
   };
