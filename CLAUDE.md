@@ -18,6 +18,10 @@ A change is not done until everything that describes it is updated, published, a
    - `readiness.html`: date, test counts, «أهم ما نُفّذ», items and suggestions, the runbook, and «ما أحتاجه منك».
    - `social.src.html`: the post studio.
    - `brand/`: logos and the brand guide. After changing any brand file, logo or infographic, run `node brand/tools/build-kit.cjs`. It rebuilds the PNGs, `index.html` (served at `/brand/`), the PDF guide and `jay-brand-kit.zip`; the ZIP and PDF are gitignored.
+   - **The brand page (`/brand/`) is always up to date.** Every new post, campaign, infographic or visual goes into it in the same change:
+     - Campaign posts live in `CAMPAIGNS` in `site/social.src.html`. After `bash build.sh`, render them with `node brand/tools/campaign-posts.cjs [id]` (writes `brand/social/<id>/` PNGs, `captions-ar.md`, `index.json`); the brand page lists every campaign folder by itself.
+     - Other new images (templates, infographics, logos) are added to `brand/` and listed in `brand/tools/build-kit.cjs`.
+     - Then rebuild with `node brand/tools/build-kit.cjs`, deploy, and check the new items appear on https://jay-live.netlify.app/brand/.
    - Then run `bash build.sh`.
 3. **Republish the artifacts**, using the same file path so the URL stays:
 

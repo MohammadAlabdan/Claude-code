@@ -8,7 +8,7 @@ const R = path.join(__dirname, "../..");
   const b = await chromium.launch(); const p = await b.newPage();
   await p.goto("file://" + path.join(R, "site/studio/index.html"));
   await p.waitForFunction(() => window.__studioReady, null, { timeout: 30000 });
-  const all = await p.evaluate(() => CAMPAIGNS.map((c) => ({ id: c.id, name: c.name, posts: c.posts.map((x) => ({ id: x.id, name: x.name })) })));
+  const all = await p.evaluate(() => CAMPAIGNS.map((c, order) => ({ id: c.id, name: c.name, handle: c.handle, order, posts: c.posts.map((x) => ({ id: x.id, name: x.name })) })));
   const want = process.argv.slice(2);
   for (const c of all.filter((x) => !want.length || want.includes(x.id))) {
     const OUT = path.join(R, "brand/social", c.id);
@@ -23,7 +23,7 @@ const R = path.join(__dirname, "../..");
       captions.push(`## ${file}\n\n${caption}\n`); index.push({ file, name: post.name });
     }
     fs.writeFileSync(path.join(OUT, "captions-ar.md"), `# نصوص منشورات ${c.name}\n\nانسخ النص مع الصورة اللي بنفس الرقم.\n\n` + captions.join("\n"));
-    fs.writeFileSync(path.join(OUT, "index.json"), JSON.stringify({ name: c.name, posts: index }, null, 1));
+    fs.writeFileSync(path.join(OUT, "index.json"), JSON.stringify({ name: c.name, handle: c.handle, order: c.order, posts: index }, null, 1));
     console.log(c.id, "posts:", c.posts.length);
   }
   await b.close();
