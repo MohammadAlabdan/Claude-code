@@ -32,9 +32,9 @@ const LOGOS = [
 ];
 const PROFILES = [["png/profile-teal.png", "صورة الحساب · أخضر"], ["png/profile-cream.png", "صورة الحساب · كريمي"]];
 const SOCIAL = fs.readdirSync(rel("social")).filter((f) => f.endsWith(".png")).sort();
-// the café campaign (rendered from the studio by tools/cafe-posts.cjs) with its ready captions
-const CAFE = fs.existsSync(rel("social/cafe")) ? fs.readdirSync(rel("social/cafe")).filter((f) => f.endsWith(".png")).sort() : [];
-const CAFE_NAMES = ["تعبت على كل فنجان", "الانتظار فوضى", "٤٧؟", "اللي ما يشتكي", "ثلاث خطوات", "الكاونتر للطلب", "أقل من سعر فنجان", "أضاف كرواسون", "حلم سهرت عليه", "ستوري · تعبت على كل فنجان", "ستوري · فتح الباب وقفله"];
+// ready campaigns (rendered from the studio by tools/campaign-posts.cjs), each with its captions and index.json
+const CAMPAIGN_DIRS = ["cafe", "barber"].filter((d) => fs.existsSync(rel("social", d, "index.json")));
+const CAMPAIGN_INFO = { cafe: { link: "jay-live.netlify.app/for/cafe", who: "أصحاب المقاهي" }, barber: { link: "jay-live.netlify.app/for/barber", who: "أصحاب صوالين الحلاقة" } };
 const SOCIAL_AR = { "instagram-post-1080x1350": "منشور انستقرام", "instagram-post-stat-1080x1350": "منشور انستقرام · رقم", "instagram-square-1080x1080": "منشور مربع",
   "story-reels-tiktok-1080x1920": "ستوري · ريلز · تيك توك", "story-quote-1080x1920": "ستوري · رأي عميل", "x-post-1600x900": "منشور إكس", "x-header-1500x500": "غلاف إكس",
   "profile-teal-1080": "صورة الحساب · أخضر", "profile-cream-1080": "صورة الحساب · كريمي" };
@@ -100,13 +100,14 @@ footer{padding:40px 0;color:var(--muted);font-size:13px;text-align:center}
 </style></head><body>
 <header><div class="wrap"><div><img src="jay-logo-horizontal-on-dark.svg" alt="جاي"><h1>هوية «جاي»</h1>
 <p>كل ملفات البراند في مكان واحد: الشعار بكل نسخه، والألوان، والخطوط، وصور الحسابات، وقوالب المنشورات، والإنفوجرافيك. اضغط «تحميل» على أي ملف، أو حمّل الحزمة كاملة.</p>
-<nav><a href="#logo">الشعار</a><a href="#colors">الألوان</a><a href="#fonts">الخطوط</a><a href="#profiles">صور الحساب</a><a href="#cafe">حملة المقاهي</a><a href="#social">قوالب المنشورات</a><a href="#ig">الإنفوجرافيك</a><a href="#rules">قواعد الاستخدام</a></nav></div>
+<nav><a href="#logo">الشعار</a><a href="#colors">الألوان</a><a href="#fonts">الخطوط</a><a href="#profiles">صور الحساب</a>${CAMPAIGN_DIRS.map((d) => `<a href="#${d}">${JSON.parse(fs.readFileSync(rel("social", d, "index.json"), "utf8")).name.replace(/ \S+$/, "")}</a>`).join("")}<a href="#social">قوالب المنشورات</a><a href="#ig">الإنفوجرافيك</a><a href="#rules">قواعد الاستخدام</a></nav></div>
 <a class="big" href="jay-brand-kit.zip" download>⬇ حمّل الحزمة كاملة <small>ZIP</small></a></div></header>
 <section id="logo"><div class="wrap"><h2>الشعار</h2><p>SVG للطباعة والتصميم (يكبر بدون ما يتشوّه)، وPNG بخلفية شفافة وبدقة عالية للاستخدام المباشر. النصوص داخل الشعار محوّلة لأشكال، فيظهر صحيحاً حتى بدون الخط.</p><div class="grid">${logoCards}</div></div></section>
 <section id="colors"><div class="wrap"><h2>الألوان</h2><p>استخدم هذه الأكواد بالضبط. ملفات الألوان (CSS وJSON وTXT) داخل مجلد colors.</p><div class="grid">${colors}</div></div></section>
 <section id="fonts"><div class="wrap"><h2>الخطوط</h2><p>خطان مجانيان برخصة مفتوحة (SIL Open Font License). ثبّتهم على جهازك قبل التصميم في Canva أو فوتوشوب.</p><div class="grid">${fonts}</div></div></section>
 <section id="profiles"><div class="wrap"><h2>صور الحساب</h2><p>1080×1080، والتذكرة في الوسط عشان ما تنقص لما تصير دائرية في إكس وانستقرام وتيك توك.</p><div class="grid">${thumbs(PROFILES)}</div></div></section>
-${CAFE.length ? `<section id="cafe"><div class="wrap"><h2>حملة المقاهي ☕</h2><p>${CAFE.length} منشورات جاهزة للنشر، موجّهة لأصحاب المقاهي، وكلها تودّي لصفحة jay-live.netlify.app/for/cafe. نص كل منشور (الكابشن) والهاشتاقات في <a href="social/cafe/captions-ar.md" download>ملف النصوص</a>، وتقدر تعدّلها في الاستوديو من «حملات جاهزة».</p><div class="grid">${thumbs(CAFE.map((f, i) => [`social/cafe/${f}`, `${i + 1}. ${CAFE_NAMES[i] ?? f}`]))}</div></div></section>` : ""}
+${CAMPAIGN_DIRS.map((d) => { const ix = JSON.parse(fs.readFileSync(rel("social", d, "index.json"), "utf8")), info = CAMPAIGN_INFO[d];
+  return `<section id="${d}"><div class="wrap"><h2>${ix.name}</h2><p>${ix.posts.length} منشوراً جاهزاً للنشر، موجّهة ل${info.who}، وكلها تودّي لصفحة ${info.link}. نص كل منشور (الكابشن) والهاشتاقات في <a href="social/${d}/captions-ar.md" download>ملف النصوص</a>، وتقدر تعدّلها في الاستوديو من «حملات جاهزة».</p><div class="grid">${thumbs(ix.posts.map((x, i) => [`social/${d}/${x.file}`, `${i + 1}. ${x.name}`]))}</div></div></section>`; }).join("\n")}
 <section id="social"><div class="wrap"><h2>قوالب المنشورات</h2><p>أمثلة جاهزة، وخلفيات فاضية بالهوية تكمل عليها في Canva أو CapCut. وللقوالب القابلة للتعديل: jay-live.netlify.app/studio</p><div class="grid">${thumbs(SOCIAL.map((f) => [`social/${f}`, socialName(f)]))}</div></div></section>
 <section id="ig"><div class="wrap"><h2>الإنفوجرافيك</h2><p>سبع لوحات 1080×1350: أربع للإعلان، وثلاث تشرح الاستخدام.</p><div class="grid">${thumbs(IG.map(([f, n]) => [`infographics/${f}.png`, n]))}</div></div></section>
 <section id="rules"><div class="wrap"><h2>قواعد الاستخدام</h2><div class="rules">
