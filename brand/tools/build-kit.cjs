@@ -33,8 +33,8 @@ const LOGOS = [
 const PROFILES = [["png/profile-teal.png", "صورة الحساب · أخضر"], ["png/profile-cream.png", "صورة الحساب · كريمي"]];
 const SOCIAL = fs.readdirSync(rel("social")).filter((f) => f.endsWith(".png")).sort();
 // ready campaigns (rendered from the studio by tools/campaign-posts.cjs), each with its captions and index.json
-const CAMPAIGN_DIRS = ["cafe", "barber"].filter((d) => fs.existsSync(rel("social", d, "index.json")));
-const CAMPAIGN_INFO = { cafe: { link: "jay-live.netlify.app/for/cafe", who: "أصحاب المقاهي" }, barber: { link: "jay-live.netlify.app/for/barber", who: "أصحاب صوالين الحلاقة" } };
+const CAMPAIGN_DIRS = ["cafe", "barber", "salon"].filter((d) => fs.existsSync(rel("social", d, "index.json")));
+const CAMPAIGN_INFO = { cafe: { link: "jay-live.netlify.app/for/cafe", who: "أصحاب المقاهي" }, barber: { link: "jay-live.netlify.app/for/barber", who: "أصحاب صوالين الحلاقة" }, salon: { link: "jay-live.netlify.app/for/salon", who: "صاحبات المشاغل والصالونات النسائية" } };
 const SOCIAL_AR = { "instagram-post-1080x1350": "منشور انستقرام", "instagram-post-stat-1080x1350": "منشور انستقرام · رقم", "instagram-square-1080x1080": "منشور مربع",
   "story-reels-tiktok-1080x1920": "ستوري · ريلز · تيك توك", "story-quote-1080x1920": "ستوري · رأي عميل", "x-post-1600x900": "منشور إكس", "x-header-1500x500": "غلاف إكس",
   "profile-teal-1080": "صورة الحساب · أخضر", "profile-cream-1080": "صورة الحساب · كريمي" };
