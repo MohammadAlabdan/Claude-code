@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 
 const SIGNUP = "https://jay-live.netlify.app/start?category=";
-const DEMO = "https://mohammadalabdan.github.io/Claude-code/s/aseel2026";
+const DEMO = "https://mohammadalabdan.github.io/Claude-code/s/";
 const ABOUT = "../../about/";
 
 const SECTORS = {
@@ -60,6 +60,35 @@ const SECTORS = {
   },
 };
 
+SECTORS.cafe = { nav: "المقاهي", custom: true };
+
+SECTORS.carwash = {
+  nav: "مغاسل السيارات",
+  demo: "lamaa2026",
+  title: "جاي لمغاسل السيارات",
+  desc: "العميل يسلّم سيارته ويروح، ويتابع مراحلها من جواله لين «جاهزة للاستلام». بدون تطبيق وبدون اتصالات «خلصت؟».",
+  kicker: "لمغاسل السيارات",
+  h1: "العميل يسلّم سيارته ويروح… ونقول له متى ترجع جاهزة",
+  lead: "بدل ما يوقف عند الباب أو يتصل «خلصت السيارة؟»: موظف الاستقبال يسجّل السيارة بضغطة، والعميل يمسح الرمز ويتابع مراحلها من جواله: استلمنا، قيد العمل، جاهزة للاستلام. ولما تجهز يرن جواله.",
+  pains: ["عملاء واقفين عند الباب ينتظرون سياراتهم", "اتصالات «خلصت السيارة؟» طول اليوم", "سيارة جاهزة من ساعة وصاحبها ما يدري"],
+  features: [
+    ["car", "استلام بضغطة", "الموظف يكتب اللوحة أو وصف السيارة، ويطلع رمز يمسحه العميل بكاميرا جواله. ثواني."],
+    ["list-check", "مراحل واضحة", "استلمنا، قيد العمل، جاهزة للاستلام، تم الاستلام. العميل يشوف وين وصلت سيارته بدون ما يسأل."],
+    ["bell-ringing", "«جاهزة للاستلام» على جواله", "أول ما يضغط الموظف «جاهزة» يرن جوال العميل، حتى لو الصفحة مقفلة. والواتساب الرسمي لمن يبيه."],
+    ["language", "شاشة الاستقبال بخمس لغات", "عربي وإنجليزي وأوردو وبنغالي وفلبيني، بأزرار كبيرة لكل مرحلة."],
+    ["gauge", "حالة الزحمة قبل ما يجي", "تحدد من شاشة الاستقبال «فاضي» أو «زحمة» بضغطة، ويشوفها العميل في صفحة المغسلة قبل ما يطلع من بيته."],
+  ],
+  shots: [["carwash-qr.png", "الاستقبال: سجّل السيارة وخلّ العميل يمسح الرمز"], ["carwash-ticket.png", "جوال العميل: وين وصلت سيارته"], ["carwash-ready.png", "«جاهزة للاستلام»: يرن جواله"], ["carwash-staff.png", "شاشة الاستقبال: كل السيارات ومراحلها"]],
+  faq: [
+    ["هل العميل يحتاج يحمّل تطبيق؟", "لا. يمسح الرمز اللي يطلع على شاشة الموظف، ويتابع سيارته من المتصفح."],
+    ["وش يكتب الموظف عند الاستلام؟", "اللوحة أو وصف بسيط مثل «كامري بيضاء ١٢٣٤»، ويختار نوع الغسيل. ثواني ويطلع الرمز."],
+    ["وإذا العميل ما مسح الرمز؟", "السيارة تبقى في قائمة الاستقبال بمرحلتها، وتسلّمها له مثل العادة. ما يتعطل شي."],
+    ["العمال عندي ما يتكلمون عربي؟", "شاشة الاستقبال بخمس لغات، منها الأوردو والبنغالي، وكل جهاز تختار لغته."],
+    ["أقدر أبيع تلميع أو معطّر وهو ينتظر؟", "في باقة النمو: «أبيها» تخلي العميل يضيف خدمة من جواله، وتظهر للموظف جنب سيارته."],
+    ["كم السعر؟", "من ١٩٩ ريال شهرياً للفرع، وأسبوعين تجربة مجانية بدون بطاقة."],
+  ],
+};
+
 const PLANS = [
   ["الأساسية", "199", "صفحة المحل الحيّة، لوحة الكراسي، «كم تبعد؟»، شاشة الموظف بخمس لغات، تنبيه الواتساب", false],
   ["النمو", "399", "كل ما في الأساسية + «أبيها» لإضافة خدمات، العروض حسب الوقت، التحدّيات ونقاط الولاء", true],
@@ -70,7 +99,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 function page(key, s) {
   const signup = SIGNUP + key;
-  const others = Object.entries(SECTORS).filter(([k]) => k !== key).map(([k, o]) => `<a href="../${k}/">${esc(o.nav)}</a>`).join(" · ");
+  const others = Object.entries(SECTORS).filter(([k]) => k !== key && k !== "cafe").map(([k, o]) => `<a href="../${k}/">${esc(o.nav)}</a>`).concat(key === "cafe" ? [] : [`<a href="../cafe/">المقاهي</a>`]).join(" · ");
   return `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -103,6 +132,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .logo img{width:34px;height:34px}
 .top nav{display:flex;align-items:center;gap:8px;font-size:.92rem}
 .top nav a{text-decoration:none;color:var(--muted)}
+@media (max-width:640px){.top nav .links{display:none}}
 .icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:1.15rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:14px;font:600 1.02rem "Readex Pro",sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .btn-main{background:var(--accent);color:var(--on-accent);border-color:transparent}
@@ -154,7 +184,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.9rem;text-align:center}
 <div class="wrap">
   <header class="top">
     <a class="logo" href="${ABOUT}"><img src="../../assets/logo.svg" alt="">جاي</a>
-    <nav>${others}<button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الداكن والفاتح"><i class="ti ti-moon"></i></button></nav>
+    <nav><span class="links">${others}</span><button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الداكن والفاتح"><i class="ti ti-moon"></i></button></nav>
   </header>
 
   <div class="hero">
@@ -164,7 +194,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.9rem;text-align:center}
       <p class="lead">${esc(s.lead)}</p>
       <div class="ctas">
         <a class="btn btn-main" href="${signup}" data-signup>ابدأ مجاناً</a>
-        <a class="btn" href="${DEMO}" target="_blank" rel="noopener">شوف محل مثال <small>(للعرض)</small></a>
+        <a class="btn" href="${DEMO}${s.demo || "aseel2026"}" target="_blank" rel="noopener">شوف محل مثال <small>(للعرض)</small></a>
       </div>
       <p class="note">أسبوعين مجاناً · بدون بطاقة · جاهز خلال ١٠ دقائق</p>
     </div>
@@ -225,6 +255,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.9rem;text-align:center}
 }
 
 for (const [key, s] of Object.entries(SECTORS)) {
+  if (s.custom) continue;   // hand-made page (site/for/cafe/index.html)
   const dir = path.join(__dirname, key);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "index.html"), page(key, s));

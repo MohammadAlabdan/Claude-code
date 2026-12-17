@@ -35,6 +35,8 @@ test("receipt: scan → kitchen marks ready → customer sees it", async ({ page
 
   const kitchen = await context.newPage();
   await kitchen.goto("/staff/pair#demo-staff-rukn-kitchen-000000000000");
+  await expect(kitchen.getByText("أرقام الطلبات")).toBeVisible();   // the card title, not the «{n} جاهز» toast text
+  await expect(kitchen.locator("body")).not.toContainText("{n}");
   for (const d of "88") await kitchen.locator(".keypad button", { hasText: d }).first().click();
   await kitchen.getByRole("button", { name: "جاهز" }).click();
 

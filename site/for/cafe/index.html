@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جاي للمقاهي</title>
+<meta name="description" content="رسالة لصاحب المقهى: الزبون يدفع ويجلس، وجواله يرن لما يجهز طلبه. بدون زحمة عند الكاونتر، وبدون ما تغيّر نظام الكاشير.">
+<meta property="og:title" content="جاي للمقاهي: تعبت على كل فنجان">
+<meta property="og:description" content="الزبون يدفع ويجلس، وجواله يرن لما يجهز طلبه. أسبوعين مجاناً.">
+<meta property="og:image" content="../img/cafe-ready.png">
+<meta name="theme-color" content="#0A1918">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<script>(function(){var t=null;try{t=localStorage.getItem("dawri.site.theme")}catch(e){}var r=document.documentElement;r.setAttribute("data-theme",t||"dark");r.classList.add("js")})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Doto:wght@900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* Brand: teal #0E3B3A · gold #C9A66B · cream #F3EDE2 — dark by default, like every «جاي» page */
+:root{
+  --teal:#0E3B3A;--gold:#C9A66B;--cream:#F3EDE2;--espresso:#2A1A12;--crema:#D9B98A;--red:#C0574B;
+  --bg:#F3EDE2;--bg2:#EAE1D2;--card:#FBF8F2;--ink:#14201F;--muted:#55605E;--line:#DCCFBC;
+  --accent:#0E3B3A;--on-accent:#F3EDE2;--glow:rgba(201,166,107,.0);
+}
+:root[data-theme="dark"]{
+  --bg:#0A1918;--bg2:#0D1F1E;--card:#112423;--ink:#F3EDE2;--muted:#A9B8B5;--line:#21403E;
+  --accent:#C9A66B;--on-accent:#0A1918;--glow:rgba(201,166,107,.16);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1918;--bg2:#0D1F1E;--card:#112423;--ink:#F3EDE2;--muted:#A9B8B5;--line:#21403E;
+  --accent:#C9A66B;--on-accent:#0A1918;--glow:rgba(201,166,107,.16);
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.8 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.3;margin:0;font-weight:700}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.muted{color:var(--muted)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 .92rem "Readex Pro",sans-serif;color:var(--accent);letter-spacing:.01em}
+.eyebrow::before{content:"";width:22px;height:2px;background:currentColor;border-radius:2px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 24px;border-radius:16px;font:600 1.03rem "Readex Pro",sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .15s ease,box-shadow .2s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:transparent;box-shadow:0 10px 30px var(--glow)}
+.btn i{font-size:1.2rem}
+
+/* header */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 1.25rem "Readex Pro",sans-serif}
+.logo img{width:34px;height:34px}
+.top nav{display:flex;align-items:center;gap:14px;font-size:.92rem}
+.top nav a{text-decoration:none;color:var(--muted)}
+.icon-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:1.15rem}
+
+/* hero */
+.hero{position:relative;padding:26px 0 60px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-120px -30% auto -30%;height:640px;background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
+.hero-grid{position:relative;display:grid;gap:34px;align-items:center}
+.to{display:inline-block;padding:6px 14px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent);font:600 .9rem "Readex Pro",sans-serif;margin-bottom:16px}
+.hero h1{font-size:clamp(2rem,6.2vw,3.5rem);letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{font-size:clamp(1.05rem,2.4vw,1.2rem);color:var(--muted);margin:18px 0 26px;max-width:36em}
+.hero .lead b{color:var(--ink);font-weight:600}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.note{font-size:.88rem;color:var(--muted);margin-top:12px}
+.stage{position:relative;justify-self:center;width:min(310px,80vw)}
+.phone{border-radius:36px;border:8px solid #061110;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45);background:#061110}
+.phone img{display:block;width:100%}
+.toast{position:absolute;inset-inline-start:-34px;top:38px;display:flex;gap:10px;align-items:center;background:rgba(243,237,226,.97);color:#14201F;border-radius:18px;padding:10px 14px;box-shadow:0 14px 40px rgba(0,0,0,.35);width:min(270px,78vw);font-size:.9rem;line-height:1.5}
+.toast .ap{flex:none;width:38px;height:38px;border-radius:10px;background:#0E3B3A;display:grid;place-items:center}
+.toast .ap img{width:26px;height:26px}
+.toast b{display:block;font:600 .88rem "Readex Pro",sans-serif}
+.js .toast{opacity:0;transform:translateY(-14px) scale(.96)}
+.js .toast.on{opacity:1;transform:none;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.9,.3,1.2)}
+.steam{position:absolute;inset-inline-end:-10px;bottom:-24px;width:120px;height:120px;opacity:.9}
+.steam path{fill:none;stroke:var(--crema);stroke-width:3;stroke-linecap:round;stroke-dasharray:8 10;animation:rise 3.2s linear infinite}
+.steam path:nth-child(2){animation-delay:-1s}.steam path:nth-child(3){animation-delay:-2s}
+@keyframes rise{to{stroke-dashoffset:-72}}
+
+section{padding:56px 0;position:relative}
+section h2{font-size:clamp(1.55rem,4.4vw,2.4rem)}
+.sec-head{max-width:720px;margin-bottom:28px}
+.sec-head p{color:var(--muted);margin:10px 0 0;font-size:1.06rem}
+
+/* the Thursday night scene */
+.night{background:var(--bg2);border-block:1px solid var(--line)}
+.switch{display:inline-flex;padding:5px;border-radius:16px;background:var(--card);border:1px solid var(--line);gap:4px;margin-bottom:22px;flex-wrap:wrap}
+.switch button{border:0;background:transparent;color:var(--muted);font:600 .98rem "Readex Pro",sans-serif;padding:10px 16px;border-radius:12px;cursor:pointer;min-height:44px}
+.switch button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:760px}
+.timeline li{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.timeline time{font:900 1.15rem "Doto",monospace;color:var(--accent);direction:ltr;min-width:4.2ch;text-align:center;padding-top:2px}
+.timeline b{display:block;font:600 1.05rem "Readex Pro",sans-serif;margin-bottom:2px}
+.timeline span{color:var(--muted)}
+.timeline.bad time{color:var(--red)}
+.timeline .quote{display:block;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bg2);border-inline-start:3px solid var(--red);font-size:.95rem;color:var(--ink)}
+.stars{color:#E2A93B;letter-spacing:2px}
+.stars .off{color:var(--line)}
+[role="tabpanel"][hidden]{display:none}
+
+/* the silent truth */
+.truth{text-align:center;padding:80px 0}
+.truth h2{font-size:clamp(1.8rem,5.6vw,3.2rem);max-width:15em;margin:0 auto}
+.truth h2 em{font-style:normal;color:var(--accent)}
+.truth p{max-width:40em;margin:18px auto 0;color:var(--muted);font-size:1.1rem}
+
+/* calculator */
+.calc{display:grid;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}
+.field{display:grid;gap:6px}
+.field label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 1rem "Readex Pro",sans-serif}
+.field output{font:700 1.3rem "Readex Pro",sans-serif;color:var(--accent);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--gold);height:32px;cursor:pointer}
+.result{border-radius:20px;padding:22px;background:var(--teal);color:var(--cream);display:grid;gap:6px}
+.result .big{font:700 clamp(2.2rem,8vw,3.4rem)/1.1 "Readex Pro",sans-serif;color:var(--gold)}
+.result p{margin:0;color:#CFDAD7}
+.result .cover{margin-top:10px;padding-top:12px;border-top:1px dashed rgba(243,237,226,.25);color:var(--cream)}
+.calc small{color:var(--muted)}
+
+/* how it works */
+.steps{display:grid;gap:18px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;gap:14px;align-content:start}
+.step .n{counter-increment:s;width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:700 1.1rem "Readex Pro",sans-serif}
+.step .n::before{content:counter(s)}
+.step h3{font-size:1.2rem}
+.step p{margin:0;color:var(--muted)}
+.step img{border-radius:18px;border:1px solid var(--line);display:block;width:100%;max-width:300px;justify-self:center}
+
+/* features */
+.feats{display:grid;gap:14px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.feat i{font-size:1.7rem;color:var(--accent)}
+.feat h3{font-size:1.12rem;margin:10px 0 4px}
+.feat p{margin:0;color:var(--muted)}
+.feat .tag{display:inline-block;margin-top:10px;font:600 .78rem "Readex Pro",sans-serif;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+
+/* LED board */
+.board{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:center;background:#061110;border-radius:20px;padding:18px;margin-top:22px;color:#9FB3AF}
+.board .lbl{font:600 .95rem "Readex Pro",sans-serif}
+.board .d{font:900 2rem "Doto",monospace;color:#E8C88E;text-shadow:0 0 12px rgba(232,200,142,.55)}
+.board .d.new{animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+
+/* plans */
+.plans{display:grid;gap:14px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:8px;align-content:start}
+.plan.best{border:2px solid var(--accent);position:relative}
+.plan.best::before{content:"الأنسب لأغلب المقاهي";position:absolute;top:-13px;inset-inline-start:16px;background:var(--accent);color:var(--on-accent);font:600 .78rem "Readex Pro",sans-serif;padding:3px 10px;border-radius:999px}
+.plan .price b{font:700 2.1rem "Readex Pro",sans-serif}
+.plan .price span{color:var(--muted);margin-inline-start:6px}
+.plan p{margin:0;color:var(--muted)}
+
+/* faq */
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:10px;max-width:820px}
+.faq summary{cursor:pointer;font:600 1.03rem "Readex Pro",sans-serif;min-height:30px}
+.faq p{margin:8px 0 0;color:var(--muted)}
+
+/* the letter */
+.letter{background:var(--teal);color:var(--cream);border-radius:28px;padding:34px 22px;position:relative;overflow:hidden}
+.letter::after{content:"";position:absolute;inset:auto -60px -80px auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(201,166,107,.28),transparent)}
+.letter .eyebrow{color:var(--gold)}
+.letter h2{font-size:clamp(1.6rem,4.6vw,2.4rem);margin:12px 0 16px;max-width:18em}
+.letter p{color:#D6E0DD;max-width:40em;font-size:1.08rem;margin:0 0 14px}
+.letter p b{color:var(--cream)}
+.letter .sign{font:600 1.05rem "Readex Pro",sans-serif;color:var(--gold);margin:20px 0 22px}
+.letter .btn-main{background:var(--gold);color:#0A1918;position:relative;z-index:1}
+.letter .btn{position:relative;z-index:1}
+.letter .btn-ghost{background:transparent;color:var(--cream);border-color:rgba(243,237,226,.3)}
+
+footer{padding:30px 0 44px;color:var(--muted);font-size:.9rem;text-align:center}
+footer a{color:var(--muted)}
+
+/* reveal on scroll (content stays visible without JS) */
+.js .rv{opacity:0;transform:translateY(16px)}
+.js .rv.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease}
+@media (prefers-reduced-motion: reduce){
+  .js .rv,.js .toast{opacity:1!important;transform:none!important;transition:none!important}
+  .steam path,.board .d.new{animation:none}
+}
+
+@media (max-width:640px){
+  .top nav a{display:none}
+  .toast{inset-inline-start:-6px;top:-18px}
+}
+@media (min-width:860px){
+  .hero{padding:44px 0 80px}
+  .hero-grid{grid-template-columns:1.15fr .85fr}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .feats{grid-template-columns:repeat(3,1fr)}
+  .plans{grid-template-columns:repeat(3,1fr)}
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+  .letter{padding:52px 48px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="../../about/"><img src="../../assets/logo.svg" alt="">جاي</a>
+    <nav>
+      <a href="../barber/">الحلاقين</a><a href="../salon/">المشاغل</a><a href="../carwash/">المغاسل</a>
+      <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الداكن والفاتح"><i class="ti ti-sun"></i></button>
+    </nav>
+  </header>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="to">إلى صاحب المقهى… هذي الرسالة لك</span>
+      <h1>تعبت على كل فنجان.<br><em>لا تخلّ دقيقة انتظار تضيّعه.</em></h1>
+      <p class="lead">اخترت البن حبة حبة، وضبطت الإضاءة، وسهرت على المنيو. وفي ذروة الخميس، زبون يدخل يشوف الزحمة عند الكاونتر… <b>ويرجع لسيارته بهدوء. ما قال لك شي. بس ما رجع.</b></p>
+      <div class="ctas">
+        <a class="btn btn-main" href="https://jay-live.netlify.app/start?category=cafe"><i class="ti ti-coffee"></i>ابدأ مجاناً أسبوعين</a>
+        <a class="btn" href="#how">شوف كيف يشتغل</a>
+      </div>
+      <p class="note">بدون أجهزة · بدون تطبيق للزبون · بدون ما تغيّر نظام الكاشير · جاهز خلال ١٠ دقائق</p>
+    </div>
+    <div class="stage" aria-label="جوال الزبون وطلبه جاهز">
+      <div class="phone"><img src="../img/cafe-ticket.png" alt="تذكرة الزبون في جواله: طلب رقم ٨٨ قيد التحضير" width="390" height="844"></div>
+      <div class="toast" id="toast" role="img" aria-label="تنبيه في جوال الزبون: طلبك رقم ٨٨ جاهز">
+        <span class="ap"><img src="../../assets/logo.svg" alt=""></span>
+        <div><b>مقهى الركن · الحين</b>طلبك رقم ٨٨ جاهز ☕ تفضّل استلمه</div>
+      </div>
+      <svg class="steam" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 110c-12-16 12-24 0-40s12-24 0-40"/><path d="M60 110c-12-16 12-24 0-40s12-24 0-40"/><path d="M90 110c-12-16 12-24 0-40s12-24 0-40"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THURSDAY NIGHT ============ -->
+<section class="night">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">ليلة خميس عادية</span>
+      <h2>تعرف هالليلة؟ عشتها أكثر من مرة</h2>
+      <p>نفس المقهى، ونفس القهوة، ونفس الباريستا. الفرق الوحيد: وش يصير في الدقائق اللي بين الدفع والفنجان.</p>
+    </div>
+    <div class="switch" role="tablist" aria-label="الليلة بدون جاي ومع جاي">
+      <button role="tab" id="t-before" aria-controls="p-before" aria-selected="true" type="button">بدون «جاي»</button>
+      <button role="tab" id="t-after" aria-controls="p-after" aria-selected="false" type="button">نفس الليلة مع «جاي»</button>
+    </div>
+    <div role="tabpanel" id="p-before" aria-labelledby="t-before">
+      <ol class="timeline bad">
+        <li class="rv"><time>9:40</time><div><b>الكاونتر صار طابور</b><span>عشرة واقفين قدّام البار، كل واحد عينه على الباريستا، والكراسي فاضية وراهم.</span></div></li>
+        <li class="rv"><time>9:42</time><div><b>«٤٧!… ٤٧؟»</b><span>الباريستا يصارخ فوق صوت المطحنة، وصاحب ٤٧ في الطاولة البعيدة ما سمع. الفنجان يبرد على البار.</span></div></li>
+        <li class="rv"><time>9:44</time><div><b>زبون يفتح الباب… ويقفله</b><span>شاف الزحمة من الزجاج، وراح للمقهى اللي جنبك. ما يعرف إن طلبه كان بيجهز في ٦ دقائق.</span></div></li>
+        <li class="rv"><time>9:47</time><div><b>«طلبي وين؟» للمرة الثالثة</b><span>والباريستا يفقد تركيزه، ويغلط في الطلب اللي بعده.</span></div></li>
+        <li class="rv"><time>11:30</time><div><b>تقييم جديد في قوقل</b><span>تقرأه وأنت تقفل الكاشير:</span>
+          <span class="quote"><span class="stars" aria-label="ثلاث نجوم من خمس">★★★<span class="off">★★</span></span><br>«القهوة ممتازة… بس الانتظار فوضى، وما تدري متى طلبك يجهز»</span></div></li>
+      </ol>
+    </div>
+    <div role="tabpanel" id="p-after" aria-labelledby="t-after" hidden>
+      <ol class="timeline">
+        <li><time>9:40</time><div><b>يدفع… ويجلس</b><span>يمسح ملصق الـQR على الكاونتر، ويكتب رقم الطلب المطبوع على فاتورته. خلاص. يرجع لربعه أو لسيارته.</span></div></li>
+        <li><time>9:42</time><div><b>البار فاضي، والصوت هادي</b><span>ما فيه أحد واقف. الباريستا يشوف قدامه «طلبات تنتظر» ويركّز على الفنجان، مو على الناس.</span></div></li>
+        <li><time>9:44</time><div><b>«جاهز الآن ٤١ · ٤٢ · ٤٣»</b><span>اللي يفتح صفحة المقهى من برّا يشوف إن الطلبات ماشية، ويدخل وهو مطمّن.</span></div></li>
+        <li><time>9:46</time><div><b>الباريستا يكتب ٨٨ ويضغط «جاهز»</b><span>جوال الزبون يرن: «طلبك جاهز». يقوم وياخذه وهو حار، بدون ما أحد ينادي.</span></div></li>
+        <li><time>9:46</time><div><b>وهو ينتظر… أضاف كرواسون</b><span>شاف «وأنت تنتظر» في جواله، ومفاجأة «قهوة الأسبوع». زيارته اليوم تقرّبه من جائزته، فيرجع الأسبوع الجاي.</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE SILENT TRUTH ============ -->
+<section class="truth">
+  <div class="wrap rv">
+    <h2>أغلى زبون تخسره… <em>هو اللي ما يشتكي.</em></h2>
+    <p>ما يكتب لك، وما يقول «زحمة». يطلع بهدوء، ويروح لغيرك، ويتعوّد عليه. وأنت ما تشوفه في أي تقرير، لأنه ببساطة ما دفع.</p>
+  </div>
+</section>
+
+<!-- ============ CALCULATOR ============ -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="calc rv calc-grid">
+      <div>
+        <div class="sec-head" style="margin-bottom:18px">
+          <span class="eyebrow">احسبها بأرقامك</span>
+          <h2>كم يطلع من بابك… بصمت؟</h2>
+        </div>
+        <div style="display:grid;gap:16px">
+          <div class="field"><label for="c-n">زبائن يطلعون من الزحمة في الليلة <output id="o-n" for="c-n">٤</output></label><input id="c-n" type="range" min="1" max="20" value="4"></div>
+          <div class="field"><label for="c-avg">متوسط الفاتورة (ريال) <output id="o-avg" for="c-avg">٣٠</output></label><input id="c-avg" type="range" min="10" max="80" step="1" value="30"></div>
+          <div class="field"><label for="c-d">ليالي الزحمة في الشهر <output id="o-d" for="c-d">١٢</output></label><input id="c-d" type="range" min="4" max="30" value="12"></div>
+        </div>
+      </div>
+      <div class="result" aria-live="polite">
+        <p>اللي يطلع من بابك كل شهر، تقريباً:</p>
+        <div class="big"><span id="r-loss">١٬٤٤٠</span> ريال</div>
+        <p>وهذا بدون ما نحسب إنه كان ممكن يصير زبون دائم.</p>
+        <p class="cover">اشتراك «جاي» يبدأ من ١٩٩ ريال. يكفي يرجع لك <b id="r-cover">٧</b> زبائن في الشهر عشان يغطي نفسه.</p>
+      </div>
+    </div>
+    <p class="note" style="text-align:center">تقدير من الأرقام اللي تختارها أنت. ما نوعدك برجوع كل زبون، لكن كل زبون يجلس مرتاح بدل ما يوقف عند الكاونتر، هو زبون ما طلع من بابك.</p>
+  </div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section id="how" class="night">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">ادفع وانتظر</span>
+      <h2>ثلاث خطوات، ونظام الكاشير حقك ما يتغيّر</h2>
+      <p>رقم الطلب اللي يطلع على فاتورتك اليوم، هو نفسه اللي يتابعه الزبون في جواله.</p>
+    </div>
+    <div class="steps">
+      <article class="step rv"><span class="n" aria-hidden="true"></span><h3>يدفع ويمسح الـQR</h3><p>يكتب رقم طلبه من الفاتورة. بدون تطبيق، وبدون رقم جوال، وبدون تسجيل.</p><img src="../img/cafe-receipt.png" alt="الزبون يكتب رقم طلبه ٨٨ في صفحة المقهى" loading="lazy" width="390" height="844"></article>
+      <article class="step rv"><span class="n" aria-hidden="true"></span><h3>الباريستا يكتب الرقم ويضغط «جاهز»</h3><p>لوحة أرقام كبيرة، وتشتغل بخمس لغات. ويشوف الطلبات اللي تنتظر قدامه.</p><img src="../img/cafe-staff.png" alt="شاشة الباريستا: لوحة أرقام وزر جاهز" loading="lazy" width="390" height="844"></article>
+      <article class="step rv"><span class="n" aria-hidden="true"></span><h3>جواله يرن: «طلبك جاهز»</h3><p>حتى لو الصفحة مقفلة أو هو في سيارته. يقوم ياخذ طلبه وهو حار.</p><img src="../img/cafe-ready.png" alt="جوال الزبون: طلبك رقم ٨٨ جاهز" loading="lazy" width="390" height="844"></article>
+    </div>
+    <div class="board rv" aria-label="لوحة جاهز الآن">
+      <span class="lbl">جاهز الآن</span><span class="d">41</span><span class="d">42</span><span class="d">43</span><span class="d new">88</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">مو بس تنبيه</span>
+      <h2>وقت الانتظار… صار وقت تكسب فيه</h2>
+      <p>الزبون جالس وجواله بيده. هذي أحسن لحظة تقول له وش عندك.</p>
+    </div>
+    <div class="feats">
+      <article class="feat rv"><i class="ti ti-bell-ringing"></i><h3>«طلبك جاهز» بدل الصراخ</h3><p>تنبيه في جواله أول ما يضغط الباريستا «جاهز»، والواتساب الرسمي لمن يبيه. وصفحة المقهى تعرض آخر الأرقام الجاهزة.</p><span class="tag">كل الباقات</span></article>
+      <article class="feat rv"><i class="ti ti-language"></i><h3>شاشة الباريستا بخمس لغات</h3><p>عربي وإنجليزي وفلبيني وأوردو وبنغالي. أرقام كبيرة وزر واحد، ما تحتاج تدريب.</p><span class="tag">كل الباقات</span></article>
+      <article class="feat rv"><i class="ti ti-chart-bar"></i><h3>ملخص المساء</h3><p>كل ليلة على جوالك: كم زبون خدمت، ومتوسط الانتظار، ورضا الزبائن، وأهدأ وقت في أسبوعك تستغله.</p><span class="tag">كل الباقات</span></article>
+      <article class="feat rv"><i class="ti ti-photo"></i><h3>«وأنت تنتظر»: منيوك بالصور</h3><p>يشوف الحلا والمخبوزات وهو جالس، ويضيف طلبه من جواله، ويوصل للباريستا.</p><span class="tag">باقة النمو</span></article>
+      <article class="feat rv"><i class="ti ti-gift"></i><h3>تحدّيات ومفاجآت ترجّعه</h3><p>«قهوة الأسبوع: كل زيارة تقرّبك منها». زيارته اليوم تنحسب، فيرجع لك بدل ما يجرّب غيرك.</p><span class="tag">باقة النمو</span></article>
+      <article class="feat rv"><i class="ti ti-sun-low"></i><h3>املأ العصر الهادي</h3><p>«أهدأ وقت باقي اليوم» وعروض حسب الوقت، وكوبون الهدوء في المتكاملة. توزّع الزحمة بدل ما تتكدس في الليل.</p><span class="tag">النمو والمتكاملة</span></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLANS ============ -->
+<section id="plans" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">الباقات</span><h2>أقل من فنجانين في اليوم</h2><p>اشتراك شهري لكل فرع، وكل باقة فيها اللي قبلها. أسبوعين مجاناً بدون بطاقة.</p></div>
+    <div class="plans">
+      <article class="plan rv"><h3>الأساسية</h3><div class="price"><b>199</b><span>ريال / شهرياً</span></div><p>«ادفع وانتظر»، شاشة الباريستا بخمس لغات، «جاهز الآن»، تنبيه الواتساب، ملخص المساء.</p></article>
+      <article class="plan best rv"><h3>النمو</h3><div class="price"><b>399</b><span>ريال / شهرياً</span></div><p>كل ما في الأساسية + المنيو بالصور، «أبيها» وهو ينتظر، العروض حسب الوقت، التحدّيات ونقاط الولاء.</p></article>
+      <article class="plan rv"><h3>المتكاملة</h3><div class="price"><b>699</b><span>ريال / شهرياً</span></div><p>كل ما في النمو + كوبون الهدوء، مساعد يجاوب أسئلة الزبائن، تقرير الذروة، صفحة مقهاك الكاملة.</p></article>
+    </div>
+    <p class="note"><a href="../../about/#pricing">تفاصيل كل باقة ←</a></p>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">أسئلة أصحاب المقاهي</span><h2>قبل ما تقرر</h2></div>
+    <details><summary>لازم أغيّر نظام الكاشير؟</summary><p>لا. «جاي» يشتغل جنب نظامك بدون ما يلمسه. الزبون يكتب رقم الطلب المطبوع على فاتورتك، والباريستا يكتب نفس الرقم لما يجهز.</p></details>
+    <details><summary>الزبون يحتاج يحمّل تطبيق أو يعطيني رقمه؟</summary><p>لا هذا ولا هذا. يمسح الـQR من كاميرا جواله، ويكتب رقم طلبه. والواتساب اختياري لمن يبيه.</p></details>
+    <details><summary>وإذا زبون ما مسح الـQR؟</summary><p>ينتظر مثل العادة، وتسلّمه طلبه مثل اليوم. «جاي» ما يوقف شي، بس يخفّف الزحمة على الكاونتر بكل زبون يستخدمه.</p></details>
+    <details><summary>ينفع للي ينتظر في سيارته؟</summary><p>إيه. التنبيه يوصله وهو في سيارته حتى لو الصفحة مقفلة، فيدخل ياخذ طلبه أو تطلع له به.</p></details>
+    <details><summary>الباريستا عندي ما يتكلم عربي؟</summary><p>شاشة الموظف بخمس لغات، وكل جهاز تختار لغته. والأزرار أرقام وكلمة «جاهز» بس.</p></details>
+    <details><summary>أحتاج أجهزة أو شاشات؟</summary><p>لا. جوالك أو أي تابلت عندك يكفي للباريستا، وملصق QR تطبعه من لوحتك.</p></details>
+    <details><summary>كم ياخذ التركيب؟</summary><p>حوالي عشر دقائق: تكتب اسم مقهاك، تطبع الملصق، وتفتح شاشة الباريستا على أي جوال.</p></details>
+  </div>
+</section>
+
+<!-- ============ THE LETTER ============ -->
+<section>
+  <div class="wrap">
+    <div class="letter rv">
+      <span class="eyebrow">كلمة أخيرة</span>
+      <h2>مقهاك مو مجرد مشروع… هو حلم سهرت عليه.</h2>
+      <p>كل شي فيه اخترته بنفسك: البن، والكوب، والموسيقى، وحتى ريحة المكان. <b>الشي الوحيد اللي ما كان بيدك… هو الدقائق اللي بين الدفع والفنجان.</b></p>
+      <p>«جاي» ما يسوي قهوتك، ولا يغيّر شي في مقهاك. بس يخلّي زبونك يجلس مرتاح، والباريستا يشتغل بهدوء، وكل فنجان يوصل لصاحبه وهو حار.</p>
+      <p class="sign">جرّبه أسبوعين في ذروتك. لو ما حسّيت بالفرق، ما خسرت شي.</p>
+      <div class="ctas">
+        <a class="btn btn-main" href="https://jay-live.netlify.app/start?category=cafe"><i class="ti ti-coffee"></i>ابدأ مجاناً أسبوعين</a>
+        <a class="btn btn-ghost" href="https://mohammadalabdan.github.io/Claude-code/s/rukn2026" target="_blank" rel="noopener">شوف مقهى مثال <small>(للعرض)</small></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap"><a href="../../about/">عن «جاي»</a> · <a href="../../privacy">الخصوصية والشروط</a> · <a href="../barber/">الحلاقين</a> · <a href="../salon/">المشاغل النسائية</a> · <a href="../carwash/">مغاسل السيارات</a></footer>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  // theme toggle (dark by default, shared with the other «جاي» pages)
+  var b=document.getElementById("theme");
+  function paint(){b.innerHTML=root.getAttribute("data-theme")==="dark"?'<i class="ti ti-sun"></i>':'<i class="ti ti-moon"></i>';}
+  paint();
+  b.addEventListener("click",function(){var t=root.getAttribute("data-theme")==="dark"?"light":"dark";root.setAttribute("data-theme",t);try{localStorage.setItem("dawri.site.theme",t)}catch(e){}paint();});
+
+  // the «طلبك جاهز» notification slides in a moment after the page opens
+  setTimeout(function(){document.getElementById("toast").classList.add("on")},1100);
+
+  // reveal on scroll
+  var els=document.querySelectorAll(".rv");
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px"});
+    els.forEach(function(el){io.observe(el)});
+  } else els.forEach(function(el){el.classList.add("in")});
+
+  // before / after tabs
+  var tabs=[].slice.call(document.querySelectorAll('[role="tab"]'));
+  function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute("aria-controls")).hidden=!on;});}
+  tabs.forEach(function(t,i){
+    t.addEventListener("click",function(){pick(t)});
+    t.addEventListener("keydown",function(e){if(e.key==="ArrowLeft"||e.key==="ArrowRight"){var n=tabs[(i+1)%tabs.length];pick(n);n.focus();e.preventDefault();}});
+  });
+
+  // the calculator
+  var ar=function(n){return Math.round(n).toLocaleString("ar-SA")};
+  var n=document.getElementById("c-n"),avg=document.getElementById("c-avg"),d=document.getElementById("c-d");
+  function calc(){
+    document.getElementById("o-n").textContent=ar(+n.value);
+    document.getElementById("o-avg").textContent=ar(+avg.value);
+    document.getElementById("o-d").textContent=ar(+d.value);
+    document.getElementById("r-loss").textContent=ar(n.value*avg.value*d.value);
+    document.getElementById("r-cover").textContent=ar(Math.ceil(199/avg.value));
+  }
+  [n,avg,d].forEach(function(x){x.addEventListener("input",calc)});
+  calc();
+})();
+</script>
+</body>
+</html>

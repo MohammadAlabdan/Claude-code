@@ -30,6 +30,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .logo img{width:34px;height:34px}
 .top nav{display:flex;align-items:center;gap:8px;font-size:.92rem}
 .top nav a{text-decoration:none;color:var(--muted)}
+@media (max-width:640px){.top nav .links{display:none}}
 .icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:1.15rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:14px;font:600 1.02rem "Readex Pro",sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .btn-main{background:var(--accent);color:var(--on-accent);border-color:transparent}
@@ -81,7 +82,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.9rem;text-align:center}
 <div class="wrap">
   <header class="top">
     <a class="logo" href="../../about/"><img src="../../assets/logo.svg" alt="">جاي</a>
-    <nav><a href="../barber/">الحلاقين</a><button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الداكن والفاتح"><i class="ti ti-moon"></i></button></nav>
+    <nav><span class="links"><a href="../barber/">الحلاقين</a> · <a href="../carwash/">مغاسل السيارات</a> · <a href="../cafe/">المقاهي</a></span><button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الداكن والفاتح"><i class="ti ti-moon"></i></button></nav>
   </header>
 
   <div class="hero">
@@ -141,7 +142,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.9rem;text-align:center}
   </div>
 </div></section>
 
-<footer class="wrap"><a href="../../about/">عن «جاي»</a> · <a href="../../privacy">الخصوصية والشروط</a> · <a href="../barber/">الحلاقين</a></footer>
+<footer class="wrap"><a href="../../about/">عن «جاي»</a> · <a href="../../privacy">الخصوصية والشروط</a> · <a href="../barber/">الحلاقين</a> · <a href="../carwash/">مغاسل السيارات</a> · <a href="../cafe/">المقاهي</a></footer>
 
 <script>
 (function(){
