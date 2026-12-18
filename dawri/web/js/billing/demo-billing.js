@@ -44,7 +44,7 @@ export function seedBilling() {
   };
 }
 
-export function billingApi({ getDb, commit, fail, uid, iso, users, businesses, updateBusiness }) {
+export function billingApi({ getDb, commit, fail, uid, iso, users, businesses, updateBusiness, onAccepted = () => {} }) {
   const B = () => (getDb().billing ??= seedBilling());
   const vat = () => ({ registered: B().settings.vat_registered, rate: B().settings.vat_rate });
   const today = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
@@ -191,7 +191,7 @@ export function billingApi({ getDb, commit, fail, uid, iso, users, businesses, u
         case "quote_link": {
           const b = ownerBiz(user); if (!b) fail("not_found");
           const q = B().quotes.find((x) => x.token === body.token && ["sent", "viewed", "accepted"].includes(x.status) && !x.business_id); if (!q) fail("quote_not_found");
-          Object.assign(q, { business_id: b.id, status: "accepted", accepted_at: q.accepted_at ?? iso() });
+          Object.assign(q, { business_id: b.id, status: "accepted", accepted_at: q.accepted_at ?? iso() }); onAccepted(q);
           if (q.plan && product(q.plan)?.kind === "plan") b.plan = q.plan;
           commit("*"); return { ok: true, plan: q.plan };
         }
@@ -207,7 +207,7 @@ export function billingApi({ getDb, commit, fail, uid, iso, users, businesses, u
     acceptQuote(token, name) {
       const q = B().quotes.find((x) => x.token === token && ["sent", "viewed", "accepted"].includes(x.status)); if (!q) fail("quote_not_found");
       if (String(name ?? "").trim().length < 3) fail("invalid_input", { field: "name" });
-      if (q.status !== "accepted") { if (q.valid_until < today()) fail("quote_expired"); Object.assign(q, { status: "accepted", accepted_at: iso(), accepted_name: name.trim() }); commit(null); }
+      if (q.status !== "accepted") { if (q.valid_until < today()) fail("quote_expired"); Object.assign(q, { status: "accepted", accepted_at: iso(), accepted_name: name.trim() }); onAccepted(q); commit(null); }
       const { id, business_id, ...rest } = view(q);
       return { ok: true, quote: rest };
     },

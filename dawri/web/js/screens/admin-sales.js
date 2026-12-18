@@ -199,6 +199,8 @@ export function salesView({ api, reload, start = null }) {
         plan: st.plan, cycle: st.cycle, months: st.cycle === "year" ? 12 : st.months, items: compute(st.items, 0).items.map(({ title, note, code, qty, unit_price }) => ({ title, note, code, qty, unit_price })),
         discount_pct: st.discount_pct, valid_days: st.valid_days, notes: st.notes };
       let r = await run(() => api.admin("quote_save", { quote: body }));
+      // a quote started from a lead joins its pipeline (sending it moves the lead to «عرض مرسل», acceptance to «مشترك»)
+      if (!src && prefill.lead_id) await api.admin("quote_lead", { quote_id: r.quote.id, lead_id: prefill.lead_id }).catch(() => {});
       if (send) r = await run(() => api.admin("quote_status", { quote_id: r.quote.id, status: "send" }));
       return r.quote;
     };
@@ -213,7 +215,8 @@ export function salesView({ api, reload, start = null }) {
     const list = h("div.doc-list");
     const paint = () => { const r = d.invoices.filter((x) => filter === "all" || x.status === filter);
       fill(list, ...(r.length ? r.map((x) => h("button.doc-row", { type: "button", "data-invoice": x.number, onclick: () => invoiceMenu(x) },
-        h("span.dr-main", h("b", x.buyer?.name ?? x.business_name ?? "—"), h("small", `${x.number} · ${docDate(x.issued_at)}`)), h("span.dr-amt", sar(x.total)), statusPill(x.status), icon("chevron-left")))
+        h("span.dr-main", h("b", x.buyer?.name ?? x.business_name ?? "—"), h("small", `${x.number} · ${docDate(x.issued_at)}`)), h("span.dr-amt", sar(x.total)),
+          x.status === "unpaid" && x.due_date && x.due_date < today() ? h("span.badge.danger", "متأخرة") : null, statusPill(x.status), icon("chevron-left")))
         : [h("div.empty-doc", icon("receipt"), h("b", "ما فيه فواتير بعد"), h("span", "أصدر فاتورة لعميل، أو من عرض سعر مقبول. ولما تسجّل الدفع مع المدة يتفعّل اشتراكه تلقائياً."))])); };
     paint();
     return [h("div.sales-bar",
@@ -246,14 +249,26 @@ export function salesView({ api, reload, start = null }) {
   function invoiceEditor({ quote = null, businessId = null }) {
     const s = d.settings;
     const st = { business_id: quote?.business_id ?? (d.businesses.some((x) => x.id === businessId) ? businessId : d.businesses[0]?.id) ?? "", items: quote ? quote.items.map((x) => ({ ...x })) : [], discount_pct: Number(quote?.discount_pct ?? 0),
-      activate: true, months: quote ? (quote.cycle === "year" ? 12 : quote.months) : 1, period_start: today(), paid: true, pay_method: "bank", pay_reference: "", notes: "", buyer_vat: "", plan: quote?.plan ?? null };
+      activate: true, months: quote ? (quote.cycle === "year" ? 12 : quote.months) : 1, period_start: today(), paid: true, due_date: new Date(Date.now() + 3 * 3600e3 + 3 * 864e5).toISOString().slice(0, 10), pay_method: "bank", pay_reference: "", notes: "", buyer_vat: "", plan: quote?.plan ?? null };
+    const discountNote = h("div.banner", { hidden: true, "data-testid": "inv-saved-discount" });
+    const savedDiscount = async () => {
+      discountNote.hidden = true;
+      if (quote || !st.business_id) return;
+      const t = await api.admin("timeline", { business_id: st.business_id }).catch(() => null);
+      const pct = Number(t?.business?.next_discount_pct ?? 0);
+      if (pct > 0) {
+        st.discount_pct = pct; const el = document.getElementById("inv-discount"); if (el) el.value = String(pct);
+        fill(discountNote, icon("discount"), h("span", `طُبّق خصم ${pct}٪ محفوظ لهذا العميل${t.business.next_discount_note ? ` (${t.business.next_discount_note})` : ""}. ينتهي بعد هذه الفاتورة.`));
+        discountNote.hidden = false; ed?.paint();
+      }
+    };
     const fromPlan = () => { const b = d.businesses.find((x) => x.id === st.business_id); const p = product(b?.plan);
       st.plan = b?.plan ?? null; st.items = p ? [{ code: p.code, title: `باقة ${p.name} · اشتراك شهري`, qty: st.months, unit_price: Number(p.price) }] : [{ title: "", qty: 1, unit_price: 0 }]; };
     if (!quote) fromPlan();
     const buyer = () => { const b = d.businesses.find((x) => x.id === st.business_id); return { name: quote?.customer_name ?? b?.name ?? "العميل", contact: quote?.contact_name, phone: quote?.phone, email: quote?.email, vat_number: st.buyer_vat }; };
     const end = () => { const e = new Date(st.period_start); e.setMonth(e.getMonth() + Number(st.months)); e.setDate(e.getDate() - 1); return e.toISOString().slice(0, 10); };
     const draft = () => ({ ...compute(st.items, st.discount_pct, vat()), buyer: buyer(), issued_at: new Date().toISOString(), status: st.paid ? "paid" : "unpaid", paid_at: new Date().toISOString(),
-      pay_method: st.pay_method, pay_reference: st.pay_reference, due_date: new Date(Date.now() + 3 * 864e5).toISOString(), period_start: st.activate ? st.period_start : null, period_end: st.activate ? end() : null,
+      pay_method: st.pay_method, pay_reference: st.pay_reference, due_date: st.due_date, period_start: st.activate ? st.period_start : null, period_end: st.activate ? end() : null,
       is_tax_invoice: s.vat_registered, notes: st.notes });
     const lines = h("div.lines"); let ed;
     const paintLines = () => { fill(lines, ...st.items.map((x, i) => h("div.line",
@@ -266,19 +281,21 @@ export function salesView({ api, reload, start = null }) {
     const payBox = h("div.grid2",
       field("طريقة الدفع", h("select", { id: "inv-method", onchange: (e) => { st.pay_method = e.target.value; ed?.paint(); } }, Object.entries(METHODS).map(([k, v]) => h("option", { value: k }, v)))),
       field("المرجع", inp("inv-ref", { dir: "ltr", oninput: (e) => { st.pay_reference = e.target.value; ed?.paint(); } })));
+    const dueBox = field("آخر موعد للسداد", inp("inv-due", { type: "date", value: st.due_date, oninput: (e) => { st.due_date = e.target.value; ed?.paint(); } }), "بعده تظهر في «المتابعة ← التحصيل» متأخرة مع زر «ذكّره».");
+    dueBox.hidden = true;
     const form = h("div.st-sections",
       h("section", h("h3", h("span.step", "١"), "العميل"),
-        quote ? h("p.muted", `من العرض ${quote.number} · ${quote.customer_name}`) : field("المحل", h("select", { id: "inv-business", onchange: (e) => { st.business_id = e.target.value; fromPlan(); paintLines(); ed?.paint(); } },
+        quote ? h("p.muted", `من العرض ${quote.number} · ${quote.customer_name}`) : field("المحل", h("select", { id: "inv-business", onchange: (e) => { st.business_id = e.target.value; st.discount_pct = 0; const el = document.getElementById("inv-discount"); if (el) el.value = "0"; fromPlan(); paintLines(); ed?.paint(); savedDiscount(); } },
           d.businesses.length ? d.businesses.map((b) => h("option", { value: b.id, selected: b.id === st.business_id }, b.name)) : h("option", { value: "" }, "ما فيه محلات بعد"))),
         field("الرقم الضريبي للعميل (إن وجد)", inp("inv-buyer-vat", { dir: "ltr", oninput: (e) => { st.buyer_vat = e.target.value; ed?.paint(); } }))),
       h("section", h("h3", h("span.step", "٢"), "البنود"), h("div.line.head", h("span", "البيان"), h("span", "الكمية"), h("span", "السعر"), h("span")), lines,
-        field("خصم ٪", inp("inv-discount", { type: "number", min: "0", max: "100", value: String(st.discount_pct), oninput: (e) => { st.discount_pct = +e.target.value; ed?.paint(); } }))),
+        field("خصم ٪", inp("inv-discount", { type: "number", min: "0", max: "100", value: String(st.discount_pct), oninput: (e) => { st.discount_pct = +e.target.value; ed?.paint(); } })), discountNote),
       h("section", h("h3", h("span.step", "٣"), "المدة والتفعيل"),
         h("label.check", h("input", { type: "checkbox", id: "inv-activate", checked: st.activate, onchange: (e) => { st.activate = e.target.checked; ed?.paint(); } }), h("span", "فعّل اشتراك المحل لهذه المدة عند الدفع")),
         h("div.grid2", field("من تاريخ", inp("inv-start", { type: "date", value: st.period_start, oninput: (e) => { st.period_start = e.target.value; ed?.paint(); } })),
           field("عدد الأشهر", inp("inv-months", { type: "number", min: "1", max: "36", value: String(st.months), oninput: (e) => { st.months = Math.max(1, +e.target.value || 1); ed?.paint(); } })))),
       h("section", h("h3", h("span.step", "٤"), "الدفع"),
-        h("label.check", h("input", { type: "checkbox", id: "inv-paid", checked: st.paid, onchange: (e) => { st.paid = e.target.checked; payBox.hidden = !st.paid; ed?.paint(); } }), h("span", "استلمت المبلغ")), payBox,
+        h("label.check", h("input", { type: "checkbox", id: "inv-paid", checked: st.paid, onchange: (e) => { st.paid = e.target.checked; payBox.hidden = !st.paid; dueBox.hidden = st.paid; ed?.paint(); } }), h("span", "استلمت المبلغ")), payBox, dueBox,
         field("ملاحظات على الفاتورة", h("textarea", { id: "inv-notes", rows: 2, maxlength: 600, oninput: (e) => { st.notes = e.target.value; ed?.paint(); } }))));
     ed = studio({ title: "فاتورة جديدة", testid: "invoice-studio", form, preview: () => h("div.paper-fit", Paper("invoice", draft(), seller(), { preview: true })),
       actions: [{ id: "inv-issue", label: "أصدر الفاتورة", primary: true, icon: "receipt", onClick: async ({ close }) => {
@@ -287,10 +304,11 @@ export function salesView({ api, reload, start = null }) {
         const r = await run(() => api.admin("invoice_create", { invoice: { quote_id: quote?.id, business_id: quote ? undefined : st.business_id, plan: st.plan,
           items: compute(st.items, 0).items.map(({ title, note, code, qty, unit_price }) => ({ title, note, code, qty, unit_price })), discount_pct: st.discount_pct,
           paid: st.paid, pay_method: st.pay_method, pay_reference: st.pay_reference, period_start: st.period_start, activate_months: st.activate ? st.months : null,
-          notes: st.notes, buyer_vat_number: st.buyer_vat } }), "صدرت الفاتورة");
+          notes: st.notes, buyer_vat_number: st.buyer_vat, due_date: st.paid ? undefined : st.due_date } }), "صدرت الفاتورة");
         close(); section = "invoices"; store.set("dawri.sales.section", "invoices"); draw(); reload?.();
         if (r?.invoice) window.open(`./doc/invoice/${r.invoice.id}`, "_blank", "noopener");
       } }] });
+    savedDiscount();
   }
 
   // ===================== products =====================

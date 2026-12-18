@@ -80,6 +80,49 @@ export async function waSend(cfg: WaConfig, to: string, body: string): Promise<s
   }
 }
 
+/** Sends an approved template (business-initiated, outside the 24-hour window). Returns null on success, or a short error. */
+export async function waSendTemplate(cfg: WaConfig, to: string, name: string, lang: string, params: string[]): Promise<string | null> {
+  if (!cfg.ready || !cfg.phone_number_id || !cfg.access_token || !name) return "not_configured";
+  try {
+    const res = await fetch(`${GRAPH}/${cfg.phone_number_id}/messages`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${cfg.access_token}` },
+      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "template",
+        template: { name, language: { code: lang }, components: params.length
+          ? [{ type: "body", parameters: params.map((text) => ({ type: "text", text })) }] : [] } }),
+    });
+    if (res.ok) return null;
+    const j = await res.json().catch(() => ({})) as { error?: { code?: number; message?: string } };
+    return `${res.status} ${j.error?.code ?? ""} ${(j.error?.message ?? "").slice(0, 160)}`.trim();
+  } catch (e) {
+    return `network ${String((e as Error)?.message ?? e).slice(0, 120)}`;
+  }
+}
+
+/** Saudi numbers as WhatsApp ids: 05xxxxxxxx / 5xxxxxxxx / +9665xxxxxxxx → 9665xxxxxxxx. */
+export function waId(phone: string | null | undefined): string | null {
+  let d = String(phone ?? "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("05") && d.length === 10) d = "966" + d.slice(1);
+  else if (d.startsWith("5") && d.length === 9) d = "966" + d;
+  return /^[1-9][0-9]{9,14}$/.test(d) ? d : null;
+}
+
+/** Hourly: renewal reminders with the approved template the admin saved (params: {{1}} shop name, {{2}} end date). */
+export async function sendRenewalReminders(): Promise<number> {
+  const due = await rpc<{ template: string | null; lang?: string; items: { business_id: string; name: string; phone: string; ends_on: string }[] }>("renewal_due", {});
+  if (!due.template || !due.items.length) return 0;
+  const cfg = await waConfig(true);
+  let sent = 0;
+  for (const it of due.items) {
+    const to = waId(it.phone);
+    const err = to ? await waSendTemplate(cfg, to, due.template, due.lang ?? "ar", [it.name, it.ends_on]) : "bad_phone";
+    if (!err) sent++;
+    await rpc("renewal_mark", { p_business: it.business_id, p_ok: !err, p_error: err });
+  }
+  return sent;
+}
+
 async function logSend(branch: string | null, kind: string, err: string | null) {
   try { await rpc("wa_log", { p_branch: branch, p_kind: kind, p_ok: !err, p_error: err }); } catch { /* logging never breaks delivery */ }
 }

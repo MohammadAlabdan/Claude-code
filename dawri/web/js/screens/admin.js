@@ -8,6 +8,7 @@ import { requireSession } from "./auth.js";
 import { BarChart } from "../ui/charts.js";
 import { subscriptionEnd, riyadhToday } from "../ui/subscription.js";
 import { salesView } from "./admin-sales.js";
+import { followView, timelineBox, grantSheet, newBadge, whatsNewCard } from "./admin-crm.js";
 
 const PLAN_AR = { basic: "الأساسية", growth: "النمو", full: "المتكاملة", seasonal: "المواسم" };
 const CAT_AR = { cafe: "مقاهي", restaurant: "مطاعم", bakery: "مخابز", barber: "حلاقين", salon: "مشاغل وصالونات", clinic: "عيادات", lab: "مختبرات",
@@ -15,7 +16,7 @@ const CAT_AR = { cafe: "مقاهي", restaurant: "مطاعم", bakery: "مخاب
 const STATUS_AR = { trial: "تجريبي مؤقت", active: "نشط", inactive: "غير نشط" };
 const UNIT_AR = { day: "يوم", month: "شهر", year: "سنة" };
 const REASON_AR = { long_wait: "طول الانتظار", quality: "جودة الخدمة", treatment: "التعامل", price: "السعر", other: "أخرى" };
-const TABS = [["overview", "نظرة عامة", "layout-dashboard"], ["shops", "المحلات", "building-store"], ["customers", "العملاء", "users"], ["tips", "نصائح وتقارير", "bulb"], ["sales", "المبيعات", "receipt"]];
+const TABS = [["overview", "نظرة عامة", "layout-dashboard"], ["shops", "المحلات", "building-store"], ["customers", "العملاء", "users"], ["tips", "نصائح وتقارير", "bulb"], ["sales", "المبيعات", "receipt"], ["follow", "المتابعة", "target-arrow", true]];
 const sar = (n) => `${num(Math.round(n ?? 0).toLocaleString("en-US"))} ر.س`;
 const pct = (n) => (n == null ? "—" : `${num(n)}٪`);
 
@@ -31,7 +32,7 @@ export async function render(ctx) {
   let tab = store.get("dawri.admin.tab") ?? "overview";
   let days = store.get("dawri.admin.days") ?? 30;
   let list, ins, includeDemo = store.get("dawri.admin.demo");
-  let query = "", filter = "all", salesStart = null;
+  let query = "", filter = "all", salesStart = null, followStart = null;
 
   async function load() {
     const [l, first] = await Promise.all([api.admin("list"), api.admin("insights", { days, include_demo: includeDemo === true })]);
@@ -84,8 +85,8 @@ export async function render(ctx) {
 
   function toolbar() {
     return h("div.adm-bar",
-      h("div.seg", { role: "tablist", "aria-label": "أقسام اللوحة" }, TABS.map(([k, label, ic]) => h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), "aria-pressed": String(tab === k), "data-tab": k,
-        onclick: () => { tab = k; store.set("dawri.admin.tab", k); draw(); } }, icon(ic), h("span", label)))),
+      h("div.seg", { role: "tablist", "aria-label": "أقسام اللوحة" }, TABS.map(([k, label, ic, fresh]) => h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), "aria-pressed": String(tab === k), "data-tab": k,
+        onclick: () => { tab = k; store.set("dawri.admin.tab", k); draw(); } }, icon(ic), h("span", label), fresh ? newBadge() : null))),
       h("div.adm-filters",
         h("label.adm-select", h("span.sr", "الفترة"), h("select", { "aria-label": "الفترة", onchange: (e) => { days = +e.target.value; store.set("dawri.admin.days", days); reload(); } },
           [[7, "آخر ٧ أيام"], [30, "آخر ٣٠ يوم"], [90, "آخر ٩٠ يوم"]].map(([v, l]) => h("option", { value: v, selected: v === days }, l)))),
@@ -105,7 +106,8 @@ export async function render(ctx) {
     fill(root, toolbar(), sharedWarning(), body);
     const k = ins.kpi;
     const banner = k.includes_demo && k.demo ? h("div.banner", icon("flask"), h("span", `الأرقام تشمل ${num(k.demo)} محلات تجريبية. ألغِ «تضمين المحلات التجريبية» لترى المشتركين الحقيقيين فقط.`)) : null;
-    if (tab === "overview") fill(body, banner, ...overview());
+    if (tab === "overview") fill(body, whatsNewCard(go), banner, ...overview());
+    else if (tab === "follow") { fill(body, followView({ api, openClient, newQuote: (quote) => toSales({ quote }), start: followStart })); followStart = null; }
     else if (tab === "shops") fill(body, ...shops());
     else if (tab === "sales") { fill(body, salesView({ api, reload, start: salesStart })); salesStart = null; }
     else if (tab === "customers") fill(body, banner, ...customers());
@@ -450,6 +452,7 @@ export async function render(ctx) {
     const current = b.status === "trial" ? `تجريبي حتى ${date(b.trial_until)}` : b.status === "active" ? (b.plan_until ? `نشط حتى ${date(b.plan_until)}` : "نشط بدون تاريخ انتهاء") : "غير نشط";
     const err = h("p.err", { hidden: true });
     sub.el.hidden = true;
+    const tl = timelineBox({ api, businessId: b.id });
     keepBox.addEventListener("change", () => (sub.el.hidden = keepBox.checked));
     await openSheet({ title: b.name, body: [
       h("div.banner", icon("id-badge-2"), h("span", `${b.owner_email ?? "بدون بريد"} · الحالة الآن: ${current}`)),
@@ -461,6 +464,11 @@ export async function render(ctx) {
       h("div.grid2",
         h("button.btn", { type: "button", "data-testid": "client-quote", onclick: () => toSales({ quote: { customer_name: b.name, email: b.owner_email ?? "", phone: b.phone ?? "", category: b.category, plan: b.plan } }) }, icon("file-dollar"), "عرض سعر"),
         h("button.btn", { type: "button", "data-testid": "client-invoice", onclick: () => toSales({ invoice: b.id }) }, icon("receipt"), "فاتورة")),
+      h("button.btn.btn-block", { type: "button", "data-testid": "client-grant", onclick: async () => {
+        const t = await api.admin("timeline", { business_id: b.id }).catch(() => ({ business: null }));
+        grantSheet({ api, business: { ...(t.business ?? {}), id: b.id, name: b.name }, onDone: () => { tl.reload(); reload(); } });
+      } }, icon("gift"), "عرض خاص: أشهر مجانية أو خصم", newBadge()),
+      tl.el,
       err,
       h("button.btn.btn-danger.btn-block", { type: "button", "data-testid": "delete-client", onclick: () => remove(b) }, icon("trash"), "حذف العميل")],
       actions: [{ id: "save-client", label: "احفظ", primary: true, onClick: async (close) => {
@@ -471,6 +479,17 @@ export async function render(ctx) {
           close(); toast("تم الحفظ"); await reload();
         } catch (e) { fieldErr(err, errorText(e)); }
       } }, { label: "إغلاق", ghost: true }] });
+  }
+
+  /** «ما الجديد» buttons: "shops" or "follow:<section>". */
+  function go(to) {
+    const [t, sec] = to.split(":");
+    if (sec) { followStart = { section: sec }; store.set("dawri.follow.section", sec); }
+    tab = t; store.set("dawri.admin.tab", tab); draw();
+  }
+  function openClient(id) {
+    const b = list.find((x) => x.id === id);
+    if (b) edit(b); else toast("هذا المحل غير موجود في القائمة. فعّل «تضمين المحلات التجريبية» إذا كان تجريبياً.", { error: true });
   }
 
   function toSales(start) {

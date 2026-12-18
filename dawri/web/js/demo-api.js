@@ -6,6 +6,7 @@ import { ApiError } from "./errors.js";
 import { store } from "./ui/dom.js";
 import { subscriptionEnd } from "./ui/subscription.js";
 import { billingApi } from "./billing/demo-billing.js";
+import { crmApi } from "./billing/demo-crm.js";
 
 const KEY = "dawri.demo.v3";
 const PASSWORD = "Dawri-Demo-2026";
@@ -1080,8 +1081,10 @@ export async function createApi() {
           display_number: z.display_number, phone_number_id: z.phone_number_id, has_token: z.has_token, has_secret: z.has_secret,
           verify_token: "demo-verify-token-0000", month: { sent: (z.linked ?? 0) * 2, failed: 0, linked: z.linked ?? 0 }, active_links: z.linked ?? 0 };
       }
+      const followed = crm.admin(action, body);
+      if (followed !== undefined) return followed;
       const billed = bill.admin(action, body);
-      if (billed !== undefined) return billed;
+      if (billed !== undefined) { crm.afterBilling(action, body, billed); commit(null); return billed; }
       if (action === "insights") return demoInsights(Math.min(180, Math.max(7, body.days ?? 30)), body.include_demo === true);
       fail("invalid_action");
     }),
@@ -1141,7 +1144,10 @@ const demoStatus = (z) => (!z.is_active ? "inactive" : z.trial_until && Date.par
 /** Same rules as a_update_business: status + start + duration → dates; also name/category/plan/note/phone. */
 // sales documents (quotes, agreement, invoices) on the demo database
 const bill = billingApi({ getDb: () => db, commit, fail, uid, iso, users: () => db.users, businesses: () => db.businesses,
-  updateBusiness: (id, p) => { const z = db.businesses.find((x) => x.id === id); if (z) demoApplySub(z, p); } });
+  updateBusiness: (id, p) => { const z = db.businesses.find((x) => x.id === id); if (z) demoApplySub(z, p); },
+  onAccepted: (q) => crm.afterBilling("quote_accepted", {}, { quote: q }) });
+// sales follow-up (leads, timeline, collection, renewals, offers)
+const crm = crmApi({ getDb: () => db, commit, fail, uid, iso, businesses: () => db.businesses, branches: () => db.branches, status: demoStatus });
 
 function demoApplySub(z, p) {
   if (p.name) z.name = p.name.trim();

@@ -47,6 +47,29 @@ export default serve(async (req, body) => {
       return json(await rpcOk("a_contract_template_save", { p_user: user.id, p_title: String(body.title ?? "").slice(0, 120), p_body: String(body.body ?? "").slice(0, 30000) }));
     case "contract":
       return json(await rpcOk("a_contract", { p_user: user.id, p_contract: uuid(body, "contract_id") }));
+    // ---------- sales follow-up (timeline, collection, renewals, leads, offers) ----------
+    case "crm":
+      return json(await rpcOk("a_crm", { p_user: user.id }));
+    case "timeline":
+      return json(await rpcOk("a_timeline", { p_user: user.id, p_business: body.business_id ? uuid(body, "business_id") : null,
+        p_lead: body.lead_id ? uuid(body, "lead_id") : null }));
+    case "event_add":
+      return json(await rpcOk("a_event_add", { p_user: user.id, p: body.event ?? {} }));
+    case "lead_save":
+      return json(await rpcOk("a_lead_save", { p_user: user.id, p: body.lead ?? {} }));
+    case "lead_stage":
+      return json(await rpcOk("a_lead_stage", { p_user: user.id, p_lead: uuid(body, "lead_id"), p_stage: String(body.stage ?? ""),
+        p_reason: typeof body.reason === "string" ? body.reason.slice(0, 200) : null }));
+    case "lead_delete":
+      return json(await rpcOk("a_lead_delete", { p_user: user.id, p_lead: uuid(body, "lead_id") }));
+    case "quote_lead":
+      return json(await rpcOk("a_quote_lead", { p_user: user.id, p_quote: uuid(body, "quote_id"), p_lead: uuid(body, "lead_id") }));
+    case "remind":
+      return json(await rpcOk("a_remind", { p_user: user.id, p: body.remind ?? {} }));
+    case "grant":
+      return json(await rpcOk("a_grant", { p_user: user.id, p_business: uuid(body, "business_id"), p: body.grant ?? {} }));
+    case "renewal_settings_save":
+      return json(await rpcOk("a_renewal_settings_save", { p_user: user.id, p: body.settings ?? {} }));
     case "branch_dashboard":
       return json(await rpcOk("o_dashboard", { p_user: user.id, p_branch: uuid(body, "branch_id"), p_range: body.range ?? "7d" }));
     default:

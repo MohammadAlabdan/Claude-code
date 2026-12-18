@@ -924,3 +924,73 @@ body.studio-open { overflow: hidden; }
   .p-totals .grand, .p-plan, .p-bank, .p-sign { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   @page { size: A4; margin: 14mm; }
 }
+
+/* ---------- «جديد» marks on new parts of the admin dashboard ---------- */
+.badge-new { display: inline-flex; align-items: center; font: 800 .66rem/1 var(--f-body); letter-spacing: .02em; padding: 3px 7px; border-radius: 999px;
+  background: #E0453A; color: #fff; box-shadow: 0 0 0 0 rgba(224, 69, 58, .55); animation: newPulse 2.4s ease-out infinite; margin-inline-start: 6px; vertical-align: middle; }
+@keyframes newPulse { 0% { box-shadow: 0 0 0 0 rgba(224, 69, 58, .5); } 70% { box-shadow: 0 0 0 7px rgba(224, 69, 58, 0); } 100% { box-shadow: 0 0 0 0 rgba(224, 69, 58, 0); } }
+@media (prefers-reduced-motion: reduce) { .badge-new { animation: none; } }
+.sales-nav button[aria-selected="true"] > .badge-new { background: #fff; color: #C2352B; }
+.whats-new { border: 1.5px solid color-mix(in srgb, #E0453A 40%, var(--line)); background: color-mix(in srgb, #E0453A 5%, var(--sheet)); }
+.wn-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wn-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 1.1rem var(--f-display); }
+.wn-head h2 > i { color: #E0453A; }
+.wn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+.wn-item { display: grid; gap: 4px; text-align: start; background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--ink); font: inherit; cursor: pointer; }
+.wn-item:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.wn-item > i { font-size: 1.3rem; color: var(--gold); }
+.wn-item small { color: var(--muted); font-size: .8rem; line-height: 1.5; }
+
+/* ---------- follow-up: pipeline ---------- */
+.follow { display: grid; gap: 18px; }
+.pipeline { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.pipe-col { background: color-mix(in srgb, var(--ink) 3%, var(--paper)); border: 1px solid var(--line); border-radius: 18px; padding: 10px; display: grid; gap: 8px; align-content: start; min-height: 120px; }
+.pipe-col header { display: flex; align-items: center; gap: 7px; font-size: .9rem; padding: 2px 4px 6px; }
+.pipe-col header i { color: var(--gold); }
+.pipe-col header .badge { margin-inline-start: auto; }
+.pipe-col[data-stage="won"] { border-color: color-mix(in srgb, #1F7A4D 45%, var(--line)); }
+.pipe-col[data-stage="lost"] { opacity: .8; }
+.pipe-empty { text-align: center; margin: 8px 0; }
+.lead-card { display: grid; gap: 4px; text-align: start; background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; color: var(--ink); font: inherit; cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+.lead-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lead-card small { font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lead-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.lead-meta .badge { display: inline-flex; gap: 3px; align-items: center; }
+.stage-pick .chip { display: inline-flex; gap: 5px; align-items: center; }
+
+/* ---------- follow-up: timeline ---------- */
+.tl-box { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.tl-title { display: flex; align-items: center; gap: 7px; margin: 0; font: 700 1rem var(--f-display); }
+.tl-title > i { color: var(--gold); }
+.tl-add { display: grid; gap: 8px; }
+.tl-add textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--sheet); color: var(--ink); font: inherit; resize: vertical; }
+.tl-kinds .chip { display: inline-flex; gap: 5px; align-items: center; }
+.tl { display: grid; gap: 0; max-height: 360px; overflow-y: auto; padding-inline-end: 4px; }
+.tl-item { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; position: relative; padding-bottom: 12px; }
+.tl-item::before { content: ""; position: absolute; inset-inline-start: 14px; top: 30px; bottom: 0; width: 2px; background: var(--line); }
+.tl-item:last-child::before { display: none; }
+.tl-dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ticket); color: var(--accent); font-size: .95rem; }
+.tl-item.k-payment .tl-dot { background: color-mix(in srgb, #1F7A4D 18%, transparent); color: #1F7A4D; }
+.tl-item.k-reminder .tl-dot, .tl-item.k-renewal .tl-dot { background: color-mix(in srgb, var(--led) 25%, transparent); color: var(--amber); }
+.tl-item.k-grant .tl-dot { background: color-mix(in srgb, #E0453A 14%, transparent); color: #C2352B; }
+.tl-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.tl-head b { font-size: .92rem; }
+.tl-body p { margin: 2px 0 0; font-size: .88rem; color: var(--ink); white-space: pre-wrap; }
+
+/* ---------- follow-up: collection and renewals ---------- */
+.aging { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) { .aging { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.age { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: grid; gap: 2px; background: var(--sheet); }
+.age span { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.age b { font: 700 1.25rem var(--f-display); font-variant-numeric: tabular-nums; }
+.age small { color: var(--muted); font-size: .76rem; }
+.age.b30 { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); }
+.age.b60, .age.b90 { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.age.b60 b, .age.b90 b { color: var(--danger); }
+.doc-row.debt { grid-template-columns: minmax(0, 1fr) auto auto auto; cursor: default; }
+.doc-row.debt:hover { transform: none; }
+@media (max-width: 640px) { .doc-row.debt { grid-template-columns: minmax(0, 1fr) auto; } }
+.msg-copy { white-space: pre-wrap; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: inherit; font-size: .88rem; }
+/* six dashboard tabs: wrap onto two rows on phones instead of widening the page */
+@media (max-width: 720px) { .adm-bar .seg { display: flex; flex-wrap: wrap; width: 100%; } .adm-bar .seg button { flex: 1 1 auto; padding-inline: 10px; } }
