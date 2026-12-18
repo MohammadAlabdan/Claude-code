@@ -11,8 +11,7 @@ import { salesView } from "./admin-sales.js";
 import { followView, timelineBox, grantSheet, newBadge, whatsNewCard } from "./admin-crm.js";
 
 const PLAN_AR = { basic: "الأساسية", growth: "النمو", full: "المتكاملة", seasonal: "المواسم" };
-const CAT_AR = { cafe: "مقاهي", restaurant: "مطاعم", bakery: "مخابز", barber: "حلاقين", salon: "مشاغل وصالونات", clinic: "عيادات", lab: "مختبرات",
-  carwash: "مغاسل سيارات", phone_repair: "صيانة جوالات", nursery: "حضانات وروضات", kids_sports: "أكاديميات رياضة أطفال", other: "أخرى" };
+const CAT_AR = { cafe: "مقاهي", restaurant: "مطاعم", nursery: "روضات وحضانات", kids_sports: "أكاديميات رياضية", barber: "حلاقين", salon: "صالونات نسائية" };
 const STATUS_AR = { trial: "تجريبي مؤقت", active: "نشط", inactive: "غير نشط" };
 const UNIT_AR = { day: "يوم", month: "شهر", year: "سنة" };
 const REASON_AR = { long_wait: "طول الانتظار", quality: "جودة الخدمة", treatment: "التعامل", price: "السعر", other: "أخرى" };

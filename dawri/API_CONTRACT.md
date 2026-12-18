@@ -273,7 +273,7 @@ Owners may also read these tables directly with supabase-js under RLS.
 Request:
 
 ```json
-{ "business_name": "حلاق الأصيل", "category": "cafe|restaurant|bakery|barber|salon|clinic|lab|carwash|phone_repair|other",
+{ "business_name": "حلاق الأصيل", "category": "cafe|restaurant|nursery|kids_sports|barber|salon",
   "branch_name": "optional", "district": "حي الملقا", "phone": "optional",
   "services": [{ "name": "حلاقة شعر", "mode": "remote", "avg_minutes": 20 }],
   "hours": { "sun": [["09:00","23:00"]], … }, "staff_language": "ar" }

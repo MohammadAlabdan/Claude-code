@@ -37,11 +37,6 @@
   --accent: #6E3B5E; --on-accent: #F8EEF3; --ticket: #F3E5EE; --board: #2A1324; --amber: #9A587F;
   --shadow: 0 1px 2px rgba(110, 59, 94, .06), 0 8px 24px -12px rgba(110, 59, 94, .22);
 }
-:root[data-sector="carwash"] {   /* car washes: aqua blue */
-  --paper: #F2F7FA; --ink: #0B2430; --line: #D5E4EC; --side: #E6F0F5;
-  --accent: #0A6C8F; --on-accent: #EAF6FB; --ticket: #E1F0F6; --board: #06283A; --amber: #17809F;
-  --shadow: 0 1px 2px rgba(10, 108, 143, .06), 0 8px 24px -12px rgba(10, 108, 143, .22);
-}
 :root[data-sector="kids"] {   /* nurseries and kids' academies: crayon box on warm paper */
   --paper: #FFF7E8; --ink: #2B2350; --muted: #6A6390; --line: #F1DFC0; --side: #FFF0D6;
   --accent: #5B4BDB; --on-accent: #FFF9EE; --ticket: #FFF0C9; --board: #2B2350; --amber: #C77A00;
@@ -56,8 +51,6 @@
 @media (prefers-color-scheme: dark) {
   :root[data-sector="salon"]:not([data-theme="light"]) { --paper: #1A1017; --sheet: #24161F; --ink: #F6ECF1; --muted: #BBA6B3; --line: #3E2A37; --side: #120A10;
     --accent: #E3A9C8; --on-accent: #3A1830; --ticket: #3A2232; --board: #12080F; --amber: #E3A9C8; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.6); }
-  :root[data-sector="carwash"]:not([data-theme="light"]) { --paper: #07161E; --sheet: #0D222D; --ink: #EAF4F8; --muted: #9FB5C0; --line: #1B3A49; --side: #040E14;
-    --accent: #6CCBEA; --on-accent: #06283A; --ticket: #12384A; --board: #031019; --amber: #6CCBEA; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.6); }
   :root[data-sector="kids"]:not([data-theme="light"]) { --paper: #15122B; --sheet: #1F1A3D; --ink: #FFF4DE; --muted: #B9B2D9; --line: #342C5E; --side: #0F0D20;
     --accent: #FFC23D; --on-accent: #2B2350; --ticket: #2C2556; --board: #0C0A1A; --amber: #FFC23D; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.6); }
   :root[data-sector="cafe"]:not([data-theme="light"]) { --paper: #16100B; --sheet: #201812; --ink: #F5ECE2; --muted: #BCA996; --line: #3A2B20; --side: #0D0906;
@@ -65,8 +58,6 @@
 }
 :root[data-sector="salon"][data-theme="dark"] { --paper: #1A1017; --sheet: #24161F; --ink: #F6ECF1; --muted: #BBA6B3; --line: #3E2A37; --side: #120A10;
   --accent: #E3A9C8; --on-accent: #3A1830; --ticket: #3A2232; --board: #12080F; --amber: #E3A9C8; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.6); }
-:root[data-sector="carwash"][data-theme="dark"] { --paper: #07161E; --sheet: #0D222D; --ink: #EAF4F8; --muted: #9FB5C0; --line: #1B3A49; --side: #040E14;
-  --accent: #6CCBEA; --on-accent: #06283A; --ticket: #12384A; --board: #031019; --amber: #6CCBEA; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.6); }
 :root[data-sector="kids"][data-theme="dark"] { --paper: #15122B; --sheet: #1F1A3D; --ink: #FFF4DE; --muted: #B9B2D9; --line: #342C5E; --side: #0F0D20;
     --accent: #FFC23D; --on-accent: #2B2350; --ticket: #2C2556; --board: #0C0A1A; --amber: #FFC23D; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.6); }
 :root[data-sector="cafe"][data-theme="dark"] { --paper: #16100B; --sheet: #201812; --ink: #F5ECE2; --muted: #BCA996; --line: #3A2B20; --side: #0D0906;

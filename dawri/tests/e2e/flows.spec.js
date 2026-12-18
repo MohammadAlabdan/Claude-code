@@ -43,26 +43,6 @@ test("receipt: scan → kitchen marks ready → customer sees it", async ({ page
   await expect(page.getByTestId("called-overlay")).toContainText("طلبك جاهز", { timeout: 15000 });
 });
 
-test("dropoff: register → claim link → stage changes", async ({ page, context }) => {
-  const staff = await context.newPage();
-  await staff.goto("/staff/pair#demo-staff-lamaa-front-0000000000000");
-  await staff.getByTestId("dropoff-new").click();
-  await staff.fill("#dropoff-label", "سوناتا رمادية ٧٧٧");
-  await staff.click('[data-action="dropoff-create"]');
-  const url = (await staff.getByTestId("claim-url").innerText()).trim();
-  await staff.keyboard.press("Escape");
-
-  await page.goto(new URL(url).pathname);
-  await page.waitForURL(/\/t\//);
-  await expect(page.locator(".stages .current")).toHaveText("استلمنا");
-
-  const row = staff.locator(".staff-ticket", { hasText: "سوناتا رمادية" });
-  await row.getByRole("button").click();
-  await expect(page.locator(".stages .current")).toHaveText("قيد العمل", { timeout: 15000 });
-  await row.getByRole("button").click();
-  await expect(page.getByTestId("called-overlay")).toContainText("جاهزة للاستلام", { timeout: 15000 });
-});
-
 test("staff screen in Urdu renders right-to-left", async ({ page }) => {
   await page.goto("/staff/pair#demo-staff-aseel-chair2-000000000000");
   await expect(page.getByTestId("call-next")).toContainText("اگلے کو بلائیں");
@@ -71,8 +51,9 @@ test("staff screen in Urdu renders right-to-left", async ({ page }) => {
 });
 
 test("staff screen in Bengali renders left-to-right", async ({ page }) => {
-  await page.goto("/staff/pair#demo-staff-lamaa-front-0000000000000");
-  await expect(page.getByTestId("dropoff-new")).toContainText("নতুন জমা");
+  await page.goto("/staff/pair#demo-staff-dira-counter-000000000000");
+  await expect(page.locator(".keypad")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.lang)).toBe("bn");
   expect(await page.evaluate(() => document.documentElement.dir)).toBe("ltr");
 });
 
@@ -85,7 +66,7 @@ test("owner dashboard shows lost customers in SAR", async ({ page }) => {
 });
 
 test("locked features show a lock card with the required plan", async ({ page }) => {
-  await ownerLogin(page, "wash@demo.dawri.app");
+  await ownerLogin(page, "restaurant@demo.dawri.app");
   await page.goto("/owner/offers");
   await expect(page.locator(".card.locked").first()).toContainText("متاحة في");
   await expect(page.locator(".card.locked", { hasText: "العروض حسب الوقت" })).toContainText("باقة النمو");

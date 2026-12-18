@@ -55,7 +55,7 @@ test("owner designs a challenge from a suggestion and customers see it", async (
 });
 
 test("basic plan: challenges are a locked card", async ({ page }) => {
-  await ownerLogin(page, "wash@demo.dawri.app");
+  await ownerLogin(page, "restaurant@demo.dawri.app");
   await page.goto("/owner/offers");
   await expect(page.locator(".card.locked", { hasText: "تحدّياتي" })).toContainText("باقة النمو");
 });

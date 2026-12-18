@@ -15,11 +15,11 @@ export async function render({ api, shell }) {
       h("div.list", active.map(([pid, tok]) => h("a.list-item", { href: `./t/${tok}`, style: { color: "inherit", textDecoration: "none" } },
         icon("ticket"), h("span.grow", pid), icon("chevron-left"))))) : null,
     api.demo ? h("section.card", h("div.card-head", icon("building-store"), h("h3", t("home.demo_shops"))),
-      h("div.list", [["rukn2026", "مقهى الركن", "coffee", t("mode.receipt")], ["aseel2026", "حلاق الأصيل", "scissors", t("mode.remote")], ["lamaa2026", "مغسلة اللمعة", "car", t("mode.dropoff")], ["baraem2026", "روضة البراعم", "mood-kid", "استلام آمن"], ["nojoom2026", "أكاديمية نجوم الكرة", "ball-football", "استلام آمن"]]
+      h("div.list", [["rukn2026", "مقهى الركن", "coffee", t("mode.receipt")], ["aseel2026", "حلاق الأصيل", "scissors", t("mode.remote")], ["dira2026", "مطعم الديرة", "burger", t("mode.receipt")], ["baraem2026", "روضة البراعم", "mood-kid", "استلام آمن"], ["nojoom2026", "أكاديمية نجوم الكرة", "ball-football", "استلام آمن"]]
         .map(([pid, name, ic, mode]) => h("a.list-item", { href: `./s/${pid}`, style: { color: "inherit", textDecoration: "none" } },
           icon(ic), h("div.grow", h("div.title", name), h("div.muted.small", mode)), icon("chevron-left")))),
       h("p.muted.small", t("home.demo_staff_hint")),
-      h("div.chips", [["./staff/pair#demo-staff-aseel-chair1-000000000000", "كرسي ١ · حلاق الأصيل"], ["./staff/pair#demo-staff-rukn-kitchen-000000000000", "مطبخ مقهى الركن"], ["./staff/pair#demo-staff-lamaa-front-0000000000000", "استقبال المغسلة"], ["./staff/pair#demo-staff-baraem-gate-000000000000", "بوابة روضة البراعم"], ["./k/demo-family-otaibi-0000000000000000", "ولي أمر · عائلة العتيبي"]]
+      h("div.chips", [["./staff/pair#demo-staff-aseel-chair1-000000000000", "كرسي ١ · حلاق الأصيل"], ["./staff/pair#demo-staff-rukn-kitchen-000000000000", "مطبخ مقهى الركن"], ["./staff/pair#demo-staff-dira-counter-000000000000", "كاونتر مطعم الديرة"], ["./staff/pair#demo-staff-baraem-gate-000000000000", "بوابة روضة البراعم"], ["./k/demo-family-otaibi-0000000000000000", "ولي أمر · عائلة العتيبي"]]
         .map(([href, label]) => h("a.chip", { href }, label)))) : null,
     h("section.card", h("div.card-head", icon("building-store"), h("h3", t("home.owner_title"))),
       h("p.muted.small", t("home.owner_lead")),

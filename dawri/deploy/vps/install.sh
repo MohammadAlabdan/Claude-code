@@ -195,7 +195,7 @@ cat <<EOF
  Dawri is running.
 
  App:            https://$DOMAIN
- Shops (demo):   https://$DOMAIN/s/aseel2026   /s/rukn2026   /s/lamaa2026
+ Shops (demo):   https://$DOMAIN/s/aseel2026   /s/rukn2026
  Owner sign-in:  https://$DOMAIN/owner   (demo password: Dawri-Demo-2026)
                  barber@demo.dawri.app · cafe@demo.dawri.app · wash@demo.dawri.app · admin@demo.dawri.app
  Staff pairing:  https://$DOMAIN/staff/pair#demo-staff-aseel-chair1-000000000000

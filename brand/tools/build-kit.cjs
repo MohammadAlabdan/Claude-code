@@ -36,7 +36,7 @@ const SOCIAL = fs.readdirSync(rel("social")).filter((f) => f.endsWith(".png")).s
 // Every campaign folder in brand/social that has an index.json shows up by itself, in the order the studio lists them.
 const CAMPAIGN_DIRS = fs.readdirSync(rel("social"), { withFileTypes: true }).filter((e) => e.isDirectory() && fs.existsSync(rel("social", e.name, "index.json")))
   .map((e) => e.name).sort((a, b) => (JSON.parse(fs.readFileSync(rel("social", a, "index.json"), "utf8")).order ?? 99) - (JSON.parse(fs.readFileSync(rel("social", b, "index.json"), "utf8")).order ?? 99));
-const CAMPAIGN_INFO = { cafe: { link: "jay-live.netlify.app/for/cafe", who: "أصحاب المقاهي" }, barber: { link: "jay-live.netlify.app/for/barber", who: "أصحاب صوالين الحلاقة" }, salon: { link: "jay-live.netlify.app/for/salon", who: "صاحبات المشاغل والصالونات النسائية" }, carwash: { link: "jay-live.netlify.app/for/carwash", who: "أصحاب مغاسل السيارات" } };
+const CAMPAIGN_INFO = { cafe: { link: "jay-live.netlify.app/for/cafe", who: "أصحاب المقاهي" }, barber: { link: "jay-live.netlify.app/for/barber", who: "أصحاب صوالين الحلاقة" }, salon: { link: "jay-live.netlify.app/for/salon", who: "صاحبات المشاغل والصالونات النسائية" } };
 const SOCIAL_AR = { "instagram-post-1080x1350": "منشور انستقرام", "instagram-post-stat-1080x1350": "منشور انستقرام · رقم", "instagram-square-1080x1080": "منشور مربع",
   "story-reels-tiktok-1080x1920": "ستوري · ريلز · تيك توك", "story-quote-1080x1920": "ستوري · رأي عميل", "x-post-1600x900": "منشور إكس", "x-header-1500x500": "غلاف إكس",
   "profile-teal-1080": "صورة الحساب · أخضر", "profile-cream-1080": "صورة الحساب · كريمي" };

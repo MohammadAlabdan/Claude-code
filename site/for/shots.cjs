@@ -90,36 +90,6 @@ async function cafe(browser) {
   await ctx.close();
 }
 
-// Car wash («سلّم وارجع»): the front desk registers the car → the driver scans → stages → «جاهزة للاستلام».
-async function carwash(browser) {
-  const ctx = await newCtx(browser);
-  const staff = await ctx.newPage();
-  await staff.goto(BASE + "/staff/pair#demo-staff-lamaa-front-0000000000000"); await staff.waitForURL(/\/staff$/);
-  // the demo front desk speaks Bengali; the marketing page shows it in Arabic
-  await staff.evaluate(() => { const k = "dawri.demo.v3"; const db = JSON.parse(localStorage.getItem(k));
-    db.devices.forEach((d) => { if (d.id === "dev-lamaa") d.language = "ar"; }); localStorage.setItem(k, JSON.stringify(db)); });
-  await staff.reload(); await staff.getByTestId("dropoff-new").waitFor();
-  await staff.addStyleTag({ content: "[data-testid=claim-url]{display:none!important}" });
-  await staff.getByTestId("dropoff-new").click(); await staff.fill("#dropoff-label", "كامري بيضاء ١٢٣٤");
-  await staff.click('[data-action="dropoff-create"]');
-  const url = (await staff.getByTestId("claim-url").innerText()).trim(); await staff.waitForTimeout(500);
-  await staff.screenshot({ path: out("carwash-qr.png") });
-  await staff.keyboard.press("Escape");
-  const page = await ctx.newPage();
-  await page.goto(BASE + "/s/lamaa2026?stay"); await page.waitForSelector("[data-testid=shop-header]"); await page.waitForTimeout(600);
-  await page.screenshot({ path: out("carwash-shop.png") });
-  await page.goto(BASE + new URL(url).pathname); await page.waitForURL(/\/t\//);
-  const row = staff.locator(".staff-ticket", { hasText: "كامري بيضاء" });
-  await row.getByRole("button").click();
-  await page.waitForFunction(() => document.querySelector(".stages .current")?.textContent.includes("قيد العمل"), null, { timeout: 15000 });
-  await page.waitForTimeout(600); await page.screenshot({ path: out("carwash-ticket.png") });
-  await staff.waitForTimeout(300); await staff.screenshot({ path: out("carwash-staff.png") });
-  await row.getByRole("button").click();
-  await page.getByTestId("called-overlay").waitFor({ timeout: 15000 }); await page.waitForTimeout(700);
-  await page.screenshot({ path: out("carwash-ready.png") });
-  await ctx.close();
-}
-
 // Nursery («استلام آمن»): the family card → «أنا في الطريق» → the gate brings the child → hand-over with the code of the day.
 async function nursery(browser) {
   const ctx = await newCtx(browser);
@@ -162,7 +132,6 @@ async function nursery(browser) {
   if (!only || only === "barber") await sector(browser, "barber");
   if (!only || only === "salon") await sector(browser, "salon", SALON);
   if (!only || only === "cafe") await cafe(browser);
-  if (!only || only === "carwash") await carwash(browser);
   if (!only || only === "nursery") await nursery(browser);
   await browser.close();
 })();

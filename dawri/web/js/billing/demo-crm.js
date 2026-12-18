@@ -13,7 +13,7 @@ function seedCrm(uid, iso, bizs = []) {
   const leads = [
     lead("حلاق الفخامة · العليا", "new", { contact_name: "أبو فهد", phone: "0550000101", source: "زيارة ميدانية", next_follow_up: new Date(now + 3 * 3600e3).toISOString().slice(0, 10) }),
     lead("مشغل لمسة ورد", "contacted", { category: "salon", contact_name: "أم سارة", phone: "0550000102", source: "إنستقرام", next_follow_up: new Date(now + 3 * 3600e3 + 2 * day).toISOString().slice(0, 10) }),
-    lead("مغسلة الندى", "quote_sent", { category: "carwash", phone: "0550000103", source: "توصية عميل", plan: "basic", expected_value: 199 }),
+    lead("مطعم الندى", "quote_sent", { category: "restaurant", phone: "0550000103", source: "توصية عميل", plan: "basic", expected_value: 199 }),
     lead("مقهى السحابة", "lost", { category: "cafe", source: "معرض", lost_reason: "يبي يجرب بعد رمضان" }),
   ];
   const events = leads.map((l) => ({ id: uid(), business_id: null, lead_id: l.id, kind: "created", title: "عميل محتمل جديد", body: l.source, meta: {}, created_at: iso(now - 3 * day) }));

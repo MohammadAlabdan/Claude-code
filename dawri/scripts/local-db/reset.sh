@@ -8,8 +8,13 @@ DB=${DB:-dawri_test}
 psql -q -d postgres -c "drop database if exists $DB" -c "create database $DB"
 run() { psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$1" >/dev/null; }
 run scripts/local-db/supabase_shim.sql
-for f in supabase/migrations/*.sql; do run "$f"; done
-run supabase/seed.sql
+# the seed goes in where the Netlify build places it (20261112090000_demo_seed.sql), so later migrations see it as live does
+seeded=0
+for f in supabase/migrations/*.sql; do
+  if [[ $seeded == 0 && "$(basename "$f")" > "20261112090000" ]]; then run supabase/seed.sql; seeded=1; fi
+  run "$f"
+done
+[[ $seeded == 1 ]] || run supabase/seed.sql
 echo "migrations + seed loaded into $DB"
 if [[ "${1:-}" == "--test" ]]; then
   psql -q -d "$DB" -c "create extension if not exists pgtap with schema extensions" >/dev/null
