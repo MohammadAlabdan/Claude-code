@@ -140,9 +140,31 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-betwe
 footer a{color:var(--gold);font-weight:600;text-decoration:none}
 footer .links{display:flex;flex-wrap:wrap;gap:8px 18px}
 
-@media (max-width:980px){.hero .in,.rgrid{grid-template-columns:minmax(0,1fr)}.stage{min-height:380px}.road,.plans,.pb,.modes{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.rev{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:760px){.track{grid-template-columns:minmax(0,1fr);gap:14px}.track::before{top:0;bottom:0;inset-inline:auto;right:28px;width:4px;height:auto;background:linear-gradient(to bottom,var(--gold),var(--acc))}.stp{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;text-align:start;padding:0}.stp .dot{margin:0}.steps{grid-template-columns:minmax(0,1fr)}.edge{grid-template-columns:minmax(0,1fr)}.rhead{grid-template-columns:auto minmax(0,1fr)}.where{grid-column:1/-1;justify-self:start}}
-@media print{.nav{display:none}.band{padding-block:24px}.role,.inv,.hero{break-inside:auto}.steps li,.plan,.col,.mode{break-inside:avoid}body{font-size:13px}}
+/* screen tour: real app screens with numbered markers */
+.tour{margin-top:30px;display:grid;gap:14px}
+.tour>h3{font-size:19px;display:flex;align-items:center;gap:10px}
+.tour>h3::before{content:"";width:22px;height:3px;border-radius:3px;background:var(--gold)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.shot{margin:0;background:var(--sheet);border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:18px;align-items:start}
+.shot.wide{grid-column:1/-1;grid-template-columns:minmax(0,1fr)}
+.frame{position:relative;background:#06100F;border-radius:30px;padding:7px;box-shadow:0 20px 40px -24px #000}
+.cv{position:relative}
+.frame img{display:block;width:100%;height:auto;border-radius:24px}
+.wide .frame{border-radius:14px;padding:26px 6px 6px}
+.wide .frame::before{content:"";position:absolute;top:10px;inset-inline-end:14px;width:46px;height:8px;background:radial-gradient(circle,#E96B5B 3.5px,transparent 4px) 0 0/15px 8px repeat-x;opacity:.8}
+.wide .frame img{border-radius:8px}
+.pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--teal);font:700 13px/1 "Readex Pro";display:grid;place-items:center;box-shadow:0 0 0 4px rgba(201,166,107,.35),0 6px 14px -4px #000;direction:ltr}
+.wide .pin{width:30px;height:30px;font-size:15px}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px;align-content:start}
+.wide .keys{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.keys li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:14.5px;color:var(--muted)}
+.keys li i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--teal);font:700 13px/26px "Readex Pro";text-align:center}
+.keys b{color:var(--ink);font-family:"Readex Pro";display:block;font-size:15.5px}
+.shot figcaption{display:grid;gap:12px;align-content:start}
+.shot figcaption>strong{font:700 17px "Readex Pro"}
+@media (max-width:980px){.shots{grid-template-columns:minmax(0,1fr)}.hero .in,.rgrid{grid-template-columns:minmax(0,1fr)}.stage{min-height:380px}.road,.plans,.pb,.modes{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.rev{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.shot{grid-template-columns:minmax(0,1fr)}.wide .frame{overflow-x:auto;overscroll-behavior-x:contain}.wide .cv{width:700px}.wide .frame::after{content:"← اسحب لرؤية الشاشة كاملة";display:block;position:sticky;inset-inline-start:0;width:max-content;margin-top:8px;font-size:12.5px;color:#A7B4AF}.shot:not(.wide) .frame{max-width:270px;justify-self:center;width:100%}.track{grid-template-columns:minmax(0,1fr);gap:14px}.track::before{top:0;bottom:0;inset-inline:auto;right:28px;width:4px;height:auto;background:linear-gradient(to bottom,var(--gold),var(--acc))}.stp{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;text-align:start;padding:0}.stp .dot{margin:0}.steps{grid-template-columns:minmax(0,1fr)}.edge{grid-template-columns:minmax(0,1fr)}.rhead{grid-template-columns:auto minmax(0,1fr)}.where{grid-column:1/-1;justify-self:start}}
+@media print{.nav{display:none}.shot{break-inside:avoid}.band{padding-block:24px}.role,.inv,.hero{break-inside:auto}.steps li,.plan,.col,.mode{break-inside:avoid}body{font-size:13px}}
 </style>
 
 <header class="band hero">
@@ -212,6 +234,8 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 18px}
       <li>الصفحة بلون نشاط المحل، وتشتغل بالعربي والإنجليزي</li>
     </ul><p class="q">زبون كبير في السن ما يعرف للباركود؟ الموظف يضيفه من شاشته بلمسة، ويطلع رقمه كبير يوريه له.</p></aside>
   </div>
+
+  <div class="tour"><h3>شكل الشاشة</h3><div class="shots"><figure class="shot"><div class="frame"><div class="cv"><img src="shots/customer-shop.png" width="390" height="844" loading="lazy" alt="صفحة المحل"><span class="pin" style="--x:90.3%;--y:20.1%" aria-hidden="true">١</span><span class="pin" style="--x:10.3%;--y:41.5%" aria-hidden="true">٢</span><span class="pin" style="--x:10.3%;--y:50.4%" aria-hidden="true">٣</span><span class="pin" style="--x:10.3%;--y:62.2%" aria-hidden="true">٤</span><span class="pin" style="--x:10.3%;--y:83.8%" aria-hidden="true">٥</span></div></div><figcaption><strong>صفحة المحل</strong><ol class="keys"><li><i>١</i><div><b>حالة المحل</b>مزدحم أو هادي، و«أسرع دور تقريباً بعد كذا دقيقة».</div></li><li><i>٢</i><div><b>خذ دورك من مكانك</b>الزر الرئيسي، بلمسة واحدة.</div></li><li><i>٣</i><div><b>نبّهني لما تهدأ</b>إذا الزحمة كثيرة، يجيك تنبيه وقت الهدوء.</div></li><li><i>٤</i><div><b>الكراسي الحين</b>كل حلاق: فاضي أو مشغول، وكم ينتظره.</div></li><li><i>٥</i><div><b>اختر حلاقك</b>«احجز هنا» عند كرسي معيّن، أو «الأسرع».</div></li></ol></figcaption></figure><figure class="shot"><div class="frame"><div class="cv"><img src="shots/customer-ticket.png" width="390" height="844" loading="lazy" alt="تذكرة الزبون"><span class="pin" style="--x:7.7%;--y:19.9%" aria-hidden="true">١</span><span class="pin" style="--x:7.7%;--y:28.4%" aria-hidden="true">٢</span><span class="pin" style="--x:7.7%;--y:55.7%" aria-hidden="true">٣</span><span class="pin" style="--x:12.8%;--y:81.8%" aria-hidden="true">٤</span><span class="pin" style="--x:12.8%;--y:89.6%" aria-hidden="true">٥</span></div></div><figcaption><strong>تذكرة الزبون</strong><ol class="keys"><li><i>١</i><div><b>اطلع الحين</b>يقولك متى تتحرك عشان توصل في وقتك.</div></li><li><i>٢</i><div><b>رقمك وحالتك</b>«أنت التالي» أو «أمامك ٢»، مع الوقت التقريبي.</div></li><li><i>٣</i><div><b>كم تبعد؟</b>اختر المسافة، ونحسب لك وقت الخروج.</div></li><li><i>٤</i><div><b>ساعة دورك</b>الوقت المتوقع لدورك بالساعة.</div></li><li><i>٥</i><div><b>وصلت المحل</b>يعرف الموظف إنك موجود فما يتخطاك.</div></li></ol></figcaption></figure></div></div>
 </div></section>
 
 <section class="band role" id="staff"><div class="in">
@@ -232,6 +256,8 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 18px}
       <li>في المقاهي والمغاسل: «جاهز» بدل «التالي»، والزبون يجيه تنبيه</li>
     </ul><p class="q">الأولوية لكبير السن أو الحامل تنسجل مع سببها والجهاز اللي منحها، فما فيه خلاف «أنا قبله».</p></aside>
   </div>
+
+  <div class="tour"><h3>شكل الشاشة</h3><div class="shots"><figure class="shot"><div class="frame"><div class="cv"><img src="shots/staff.png" width="390" height="844" loading="lazy" alt="شاشة الموظف"><span class="pin" style="--x:7.7%;--y:8.9%" aria-hidden="true">١</span><span class="pin" style="--x:10.3%;--y:22.5%" aria-hidden="true">٢</span><span class="pin" style="--x:7.7%;--y:35%" aria-hidden="true">٣</span><span class="pin" style="--x:7.7%;--y:48%" aria-hidden="true">٤</span><span class="pin" style="--x:43.5%;--y:67.3%" aria-hidden="true">٥</span><span class="pin" style="--x:10.3%;--y:92.2%" aria-hidden="true">٦</span></div></div><figcaption><strong>شاشة الموظف</strong><ol class="keys"><li><i>١</i><div><b>الرقم الحالي</b>لوحة كبيرة تبيّن مين يُخدم الحين.</div></li><li><i>٢</i><div><b>الكرسي</b>كل موظف يشوف طابوره، أو «الكل».</div></li><li><i>٣</i><div><b>نادِ التالي</b>الزر الأهم: ينهي السابق وينادي اللي بعده.</div></li><li><i>٤</i><div><b>تأجيل · لم يحضر · تم</b>لكل حالة زر واضح.</div></li><li><i>٥</i><div><b>في الطريق</b>يبيّن مين جاي ومين وصل، ومين فعّل التنبيه.</div></li><li><i>٦</i><div><b>أضف زبون</b>لمن ما عنده جوال، رقم بلمسة.</div></li></ol></figcaption></figure></div></div>
 </div></section>
 
 <section class="band role" id="owner"><div class="in">
@@ -253,6 +279,8 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 18px}
       <li>يشتغل جنب الكاشير الحالي بدون ما يلمسه</li>
     </ul><p class="q">تجربة أسبوعين مجاناً بدون بطاقة، والإلغاء متى ما حب.</p></aside>
   </div>
+
+  <div class="tour"><h3>شكل الشاشة</h3><div class="shots"><figure class="shot"><div class="frame"><div class="cv"><img src="shots/owner-home.png" width="390" height="844" loading="lazy" alt="لوحة صاحب المحل"><span class="pin" style="--x:5.1%;--y:14%" aria-hidden="true">١</span><span class="pin" style="--x:6.4%;--y:37.7%" aria-hidden="true">٢</span><span class="pin" style="--x:6.4%;--y:52.7%" aria-hidden="true">٣</span><span class="pin" style="--x:50%;--y:92.4%" aria-hidden="true">٤</span></div></div><figcaption><strong>لوحة صاحب المحل</strong><ol class="keys"><li><i>١</i><div><b>أرقام اليوم</b>خدمت اليوم، ومتوسط الانتظار، والراضون، واللي ينتظرون الحين.</div></li><li><i>٢</i><div><b>حاسبة الضائعين</b>كم ريال راح عليك من زبائن مشوا من الزحمة.</div></li><li><i>٣</i><div><b>الطابور الآن</b>كل خدمة: كم ينتظر ومين يُخدم.</div></li><li><i>٤</i><div><b>الأقسام</b>الرئيسية، والطابور، والعروض، ونبضي، والإعدادات.</div></li></ol></figcaption></figure><figure class="shot"><div class="frame"><div class="cv"><img src="shots/owner-pulse.png" width="390" height="844" loading="lazy" alt="نبضي: تقرير المحل"><span class="pin" style="--x:5.1%;--y:16.4%" aria-hidden="true">١</span><span class="pin" style="--x:5.1%;--y:33.4%" aria-hidden="true">٢</span><span class="pin" style="--x:6.4%;--y:45.6%" aria-hidden="true">٣</span><span class="pin" style="--x:6.4%;--y:72.5%" aria-hidden="true">٤</span></div></div><figcaption><strong>نبضي: تقرير المحل</strong><ol class="keys"><li><i>١</i><div><b>الفترة</b>اليوم أو ٧ أيام أو ٣٠ يوماً.</div></li><li><i>٢</i><div><b>الأداء</b>كم خدمت، ومتوسط الانتظار، ونسبة الرضا.</div></li><li><i>٣</i><div><b>الوصول حسب الساعة</b>متى الذروة، عشان ترتّب موظفينك.</div></li><li><i>٤</i><div><b>متوسط الانتظار</b>هل الانتظار يقل أو يزيد مع الأيام.</div></li></ol></figcaption></figure></div></div>
 </div></section>
 
 <section class="band role" id="admin"><div class="in">
@@ -274,6 +302,8 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 18px}
       <li>ربط واتساب الرسمي (Meta) من اللوحة نفسها</li>
     </ul><p class="q">التذكير التلقائي بالتجديد يشتغل بعد اعتماد قالب واتساب من ميتا. إلى ذلك الوقت التذكير بضغطة.</p></aside>
   </div>
+
+  <div class="tour"><h3>شكل الشاشة</h3><div class="shots"><figure class="shot wide"><div class="frame"><div class="cv"><img src="shots/admin-overview.png" width="1180" height="800" loading="lazy" alt="لوحة المنصة: نظرة عامة"><span class="pin" style="--x:29.7%;--y:11.4%" aria-hidden="true">١</span><span class="pin" style="--x:89.8%;--y:18.4%" aria-hidden="true">٢</span><span class="pin" style="--x:75.4%;--y:31.5%" aria-hidden="true">٣</span><span class="pin" style="--x:50.8%;--y:47.5%" aria-hidden="true">٤</span><span class="pin" style="--x:3.4%;--y:67.5%" aria-hidden="true">٥</span></div></div><figcaption><strong>لوحة المنصة: نظرة عامة</strong><ol class="keys"><li><i>١</i><div><b>التبويبات</b>نظرة عامة، المحلات، العملاء، نصائح وتقارير، المبيعات، المتابعة.</div></li><li><i>٢</i><div><b>الفترة</b>آخر ٧ أو ٣٠ يوماً، مع أو بدون المحلات التجريبية.</div></li><li><i>٣</i><div><b>الدخل الشهري المتكرر</b>الرقم الأهم: كم تدخل الاشتراكات كل شهر.</div></li><li><i>٤</i><div><b>صحة المنصة</b>المحلات النشطة، والتذاكر، والرضا، واللي طلعوا قبل دورهم.</div></li><li><i>٥</i><div><b>التذاكر اليومية</b>حركة المنصة يوم بيوم.</div></li></ol></figcaption></figure><figure class="shot wide"><div class="frame"><div class="cv"><img src="shots/admin-follow.png" width="1180" height="610" loading="lazy" alt="لوحة المنصة: المتابعة"><span class="pin" style="--x:75.4%;--y:30.5%" aria-hidden="true">١</span><span class="pin" style="--x:47.1%;--y:53.4%" aria-hidden="true">٢</span><span class="pin" style="--x:81.4%;--y:63.9%" aria-hidden="true">٣</span><span class="pin" style="--x:2.1%;--y:82%" aria-hidden="true">٤</span><span class="pin" style="--x:80.2%;--y:91.5%" aria-hidden="true">٥</span></div></div><figcaption><strong>لوحة المنصة: المتابعة</strong><ol class="keys"><li><i>١</i><div><b>ملخص المتابعة</b>فرص مفتوحة، ومتابعات اليوم، والمتأخر سداده، والتجديدات القريبة.</div></li><li><i>٢</i><div><b>ثلاثة أقسام</b>العملاء المحتملون، والتحصيل والمديونيات، والتجديدات.</div></li><li><i>٣</i><div><b>عميل محتمل جديد</b>سجّل أي محل كلمته، بمصدره وقيمته المتوقعة.</div></li><li><i>٤</i><div><b>مراحل البيع</b>جديد ← تواصلنا ← عرض مرسل ← تجربة ← مشترك.</div></li><li><i>٥</i><div><b>تابعه اليوم</b>تنبيه بموعد المتابعة حتى ما يضيع عميل.</div></li></ol></figcaption></figure></div></div>
 </div></section>
 
 <section class="band role" id="sectors"><div class="in">

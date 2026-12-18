@@ -45,6 +45,8 @@ const socialName = (f) => { const k = f.replace(/\.png$/, ""); if (SOCIAL_AR[k])
   return m ? `خلفية فاضية · ${fmt[m[1]] ?? m[1]} · ${m[2] === "teal" ? "أخضر" : "كريمي"}` : k; };
 const IG = [["jay-feel", "قبل جاي ومع جاي"], ["jay-sectors", "جاي لكل نشاط"], ["jay-day", "يومك مع جاي"], ["jay-money", "الخسارة اللي ما تنحسب"],
   ["jay-customer", "طريقة الزبون"], ["jay-staff", "طريقة الموظف"], ["jay-owner", "طريقة صاحب المحل"]];
+const SCREENS = [["customer-shop", "الزبون: صفحة المحل"], ["customer-ticket", "الزبون: التذكرة"], ["staff", "الموظف: نادِ التالي"],
+  ["owner-home", "صاحب المحل: الرئيسية"], ["owner-pulse", "صاحب المحل: نبضي"], ["admin-overview", "مدير المنصة: نظرة عامة"], ["admin-follow", "مدير المنصة: المتابعة"]];
 const FONTS = [["Readex Pro", "ReadexPro", "العناوين والشعار", ["Regular", "Medium", "SemiBold", "Bold"]], ["IBM Plex Sans Arabic", "IBMPlexSansArabic", "النصوص الطويلة", ["Regular", "Medium", "SemiBold", "Bold"]]];
 
 function colorFiles() {
@@ -102,7 +104,7 @@ footer{padding:40px 0;color:var(--muted);font-size:13px;text-align:center}
 </style></head><body>
 <header><div class="wrap"><div><img src="jay-logo-horizontal-on-dark.svg" alt="جاي"><h1>هوية «جاي»</h1>
 <p>كل ملفات البراند في مكان واحد: الشعار بكل نسخه، والألوان، والخطوط، وصور الحسابات، وقوالب المنشورات، والإنفوجرافيك. اضغط «تحميل» على أي ملف، أو حمّل الحزمة كاملة.</p>
-<nav><a href="#logo">الشعار</a><a href="#colors">الألوان</a><a href="#fonts">الخطوط</a><a href="#profiles">صور الحساب</a>${CAMPAIGN_DIRS.map((d) => `<a href="#${d}">${JSON.parse(fs.readFileSync(rel("social", d, "index.json"), "utf8")).name.replace(/ \S+$/, "")}</a>`).join("")}<a href="#social">قوالب المنشورات</a><a href="#ig">الإنفوجرافيك</a><a href="#rules">قواعد الاستخدام</a></nav></div>
+<nav><a href="#logo">الشعار</a><a href="#colors">الألوان</a><a href="#fonts">الخطوط</a><a href="#profiles">صور الحساب</a>${CAMPAIGN_DIRS.map((d) => `<a href="#${d}">${JSON.parse(fs.readFileSync(rel("social", d, "index.json"), "utf8")).name.replace(/ \S+$/, "")}</a>`).join("")}<a href="#social">قوالب المنشورات</a><a href="#screens">شاشات التطبيق</a><a href="#ig">الإنفوجرافيك</a><a href="#rules">قواعد الاستخدام</a></nav></div>
 <a class="big" href="../guide/" style="background:transparent;color:#F3EDE2;border:1.5px solid #C9A66B;box-shadow:none;margin-inline-end:10px">📘 دليل الاستخدام <small>للزبون والموظف والمالك والمستثمر</small></a>
 <a class="big" href="jay-brand-kit.zip" download>⬇ حمّل الحزمة كاملة <small>ZIP</small></a></div></header>
 <section id="logo"><div class="wrap"><h2>الشعار</h2><p>SVG للطباعة والتصميم (يكبر بدون ما يتشوّه)، وPNG بخلفية شفافة وبدقة عالية للاستخدام المباشر. النصوص داخل الشعار محوّلة لأشكال، فيظهر صحيحاً حتى بدون الخط.</p><div class="grid">${logoCards}</div></div></section>
@@ -112,6 +114,7 @@ footer{padding:40px 0;color:var(--muted);font-size:13px;text-align:center}
 ${CAMPAIGN_DIRS.map((d) => { const ix = JSON.parse(fs.readFileSync(rel("social", d, "index.json"), "utf8")), info = CAMPAIGN_INFO[d] ?? { link: ix.handle ?? "jay-live.netlify.app", who: "أصحاب المحلات" };
   return `<section id="${d}"><div class="wrap"><h2>${ix.name}</h2><p>${ix.posts.length} منشوراً جاهزاً للنشر، موجّهة ل${info.who}، وكلها تودّي لصفحة ${info.link}. نص كل منشور (الكابشن) والهاشتاقات في <a href="social/${d}/captions-ar.md" download>ملف النصوص</a>، وتقدر تعدّلها في الاستوديو من «حملات جاهزة».</p><div class="grid">${thumbs(ix.posts.map((x, i) => [`social/${d}/${x.file}`, `${i + 1}. ${x.name}`]))}</div></div></section>`; }).join("\n")}
 <section id="social"><div class="wrap"><h2>قوالب المنشورات</h2><p>أمثلة جاهزة، وخلفيات فاضية بالهوية تكمل عليها في Canva أو CapCut. وللقوالب القابلة للتعديل: jay-live.netlify.app/studio</p><div class="grid">${thumbs(SOCIAL.map((f) => [`social/${f}`, socialName(f)]))}</div></div></section>
+<section id="screens"><div class="wrap"><h2>شاشات التطبيق</h2><p>صور حقيقية من «جاي» بالوضع الداكن، تصلح للعروض والمنشورات. وشرحها بالأرقام في دليل الاستخدام: jay-live.netlify.app/guide</p><div class="grid">${thumbs(SCREENS.map(([f, n]) => [`screens/${f}.png`, n]))}</div></div></section>
 <section id="ig"><div class="wrap"><h2>الإنفوجرافيك</h2><p>سبع لوحات 1080×1350: أربع للإعلان، وثلاث تشرح الاستخدام.</p><div class="grid">${thumbs(IG.map(([f, n]) => [`infographics/${f}.png`, n]))}</div></div></section>
 <section id="rules"><div class="wrap"><h2>قواعد الاستخدام</h2><div class="rules">
 <div class="yes"><h3>✓ افعل</h3><ul><li>استخدم الشعار الكامل مع الشعار النصي «دورك جاي.. وأنت مرتاح» في الإعلانات.</li><li>فوق الخلفيات الداكنة استخدم نسخة «للخلفيات الداكنة».</li><li>اترك حول الشعار مسافة فاضية بعرض التذكرة الصغيرة على الأقل.</li><li>الأخضر والكريمي أساس، والذهبي للمسات فقط.</li></ul></div>
@@ -126,6 +129,9 @@ ${CAMPAIGN_DIRS.map((d) => { const ix = JSON.parse(fs.readFileSync(rel("social",
   // infographics live with the kit so the page and the ZIP work on their own
   fs.mkdirSync(rel("infographics"), { recursive: true });
   for (const [f] of IG) fs.copyFileSync(path.join(R, "site/infographics", `${f}.png`), rel("infographics", `${f}.png`));
+  // real app screens (taken in demo mode for the usage guide at /guide/)
+  fs.mkdirSync(rel("screens"), { recursive: true });
+  for (const [f] of SCREENS) fs.copyFileSync(path.join(R, "site/guide/shots", `${f}.png`), rel("screens", `${f}.png`));
   const b = await chromium.launch();
   const p = await b.newPage();
   for (const l of LOGOS) {
