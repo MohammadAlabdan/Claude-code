@@ -120,6 +120,42 @@ async function carwash(browser) {
   await ctx.close();
 }
 
+// Nursery («استلام آمن»): the family card → «أنا في الطريق» → the gate brings the child → hand-over with the code of the day.
+async function nursery(browser) {
+  const ctx = await newCtx(browser);
+  await ctx.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
+    const st = document.createElement("style"); st.textContent = ".toast,.toasts{display:none!important}"; document.head.append(st); }));
+  const parent = await ctx.newPage();
+  await parent.goto(BASE + "/k/demo-family-otaibi-0000000000000000"); await parent.waitForSelector(".kd-board"); await parent.waitForTimeout(800);
+  await parent.screenshot({ path: out("nursery-family.png") });
+  const code = await parent.locator(".kd-board").getAttribute("data-code");
+  await parent.click('[data-minutes="10"]'); await parent.click('[data-action="on-way"]');
+  await parent.waitForSelector('[data-request="open"]'); await parent.waitForTimeout(500);
+  const gate = await ctx.newPage();
+  await gate.goto(BASE + "/staff/pair#demo-staff-baraem-gate-000000000000"); await gate.waitForSelector(".kd-counts"); await gate.waitForTimeout(800);
+  await gate.screenshot({ path: out("nursery-gate.png") });
+  const card = gate.locator(".kd-fam", { hasText: "عائلة العتيبي" });
+  await card.locator('[data-action="ready"]').click(); await gate.waitForTimeout(800);
+  await parent.waitForFunction(() => document.querySelectorAll(".kd-path .st.on").length === 2, null, { timeout: 15000 }); await parent.waitForTimeout(400);
+  await parent.evaluate(() => scrollTo(0, 0)); await parent.waitForTimeout(300);
+  await parent.screenshot({ path: out("nursery-onway.png") });
+  await card.locator('[data-action="handover"]').click(); await gate.waitForTimeout(400);
+  for (const d of code.slice(0, 3)) await gate.locator(".sheet.open .keypad button", { hasText: new RegExp("^" + d + "$") }).click();
+  await gate.evaluate(() => { const hs = [...document.querySelectorAll(".sheet.open h3")]; hs.find((x) => x.textContent === "الأطفال")?.scrollIntoView({ block: "start" }); });
+  await gate.waitForTimeout(300); await gate.screenshot({ path: out("nursery-handover.png") });
+  await gate.locator(".sheet.open .keypad button", { hasText: new RegExp("^" + code[3] + "$") }).click();
+  await gate.getByRole("button", { name: "تأكيد التسليم" }).click();
+  await parent.waitForFunction(() => document.querySelectorAll('.kd-tag[data-status="picked_up"]').length === 2, null, { timeout: 15000 }); await parent.waitForTimeout(600);
+  await parent.evaluate(() => scrollTo(0, 0)); await parent.waitForTimeout(300);
+  await parent.screenshot({ path: out("nursery-done.png") });
+  const owner = await ctx.newPage();
+  await owner.goto(BASE + "/owner"); await owner.click('[data-demo-login="nursery@demo.dawri.app"]'); await owner.waitForSelector(".kd-counts"); await owner.waitForTimeout(800);
+  await owner.screenshot({ path: out("nursery-owner.png") });
+  await owner.goto(BASE + "/owner/kids"); await owner.waitForSelector(".kd-famrow"); await owner.waitForTimeout(600);
+  await owner.screenshot({ path: out("nursery-families.png") });
+  await ctx.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   const only = process.argv[2];
@@ -127,5 +163,6 @@ async function carwash(browser) {
   if (!only || only === "salon") await sector(browser, "salon", SALON);
   if (!only || only === "cafe") await cafe(browser);
   if (!only || only === "carwash") await carwash(browser);
+  if (!only || only === "nursery") await nursery(browser);
   await browser.close();
 })();

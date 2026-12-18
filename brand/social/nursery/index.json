@@ -1,0 +1,51 @@
+{
+ "name": "حملة الحضانات وأكاديميات الأطفال 🎒",
+ "handle": "jay-live.netlify.app/for/nursery",
+ "order": 4,
+ "posts": [
+  {
+   "file": "01-n1-ig-post.png",
+   "name": "بيد اللي تعرفه"
+  },
+  {
+   "file": "02-n2-ig-post.png",
+   "name": "مين اللي جاي ياخذه؟"
+  },
+  {
+   "file": "03-n3-ig-post.png",
+   "name": "٤ أرقام"
+  },
+  {
+   "file": "04-n4-ig-post.png",
+   "name": "زحمة الانصراف"
+  },
+  {
+   "file": "05-n5-ig-post.png",
+   "name": "ثلاث خطوات"
+  },
+  {
+   "file": "06-n6-ig-post.png",
+   "name": "بيانات أقل"
+  },
+  {
+   "file": "07-n7-ig-post.png",
+   "name": "أكاديميات الكرة"
+  },
+  {
+   "file": "08-n8-ig-post.png",
+   "name": "سجل لكل خطوة"
+  },
+  {
+   "file": "09-n9-ig-post.png",
+   "name": "الأمان ما يحتاج تعقيد"
+  },
+  {
+   "file": "10-n10-story.png",
+   "name": "ستوري: أنا في الطريق"
+  },
+  {
+   "file": "11-n11-story.png",
+   "name": "ستوري: لصاحبة الحضانة"
+  }
+ ]
+}

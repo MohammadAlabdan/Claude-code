@@ -44,7 +44,7 @@ const socialName = (f) => { const k = f.replace(/\.png$/, ""); if (SOCIAL_AR[k])
   const m = k.match(/^blank-(.+)-(teal|cream)$/); const fmt = { "ig-post": "منشور انستقرام", square: "مربع", story: "ستوري وتيك توك", "x-post": "منشور إكس" };
   return m ? `خلفية فاضية · ${fmt[m[1]] ?? m[1]} · ${m[2] === "teal" ? "أخضر" : "كريمي"}` : k; };
 const IG = [["jay-feel", "قبل جاي ومع جاي"], ["jay-sectors", "جاي لكل نشاط"], ["jay-day", "يومك مع جاي"], ["jay-money", "الخسارة اللي ما تنحسب"],
-  ["jay-customer", "طريقة الزبون"], ["jay-staff", "طريقة الموظف"], ["jay-owner", "طريقة صاحب المحل"]];
+  ["jay-customer", "طريقة الزبون"], ["jay-staff", "طريقة الموظف"], ["jay-owner", "طريقة صاحب المحل"], ["jay-kids", "استلام آمن للحضانات"]];
 const SCREENS = [["customer-shop", "الزبون: صفحة المحل"], ["customer-ticket", "الزبون: التذكرة"], ["staff", "الموظف: نادِ التالي"],
   ["owner-home", "صاحب المحل: الرئيسية"], ["owner-pulse", "صاحب المحل: نبضي"], ["admin-overview", "مدير المنصة: نظرة عامة"], ["admin-follow", "مدير المنصة: المتابعة"]];
 const FONTS = [["Readex Pro", "ReadexPro", "العناوين والشعار", ["Regular", "Medium", "SemiBold", "Bold"]], ["IBM Plex Sans Arabic", "IBMPlexSansArabic", "النصوص الطويلة", ["Regular", "Medium", "SemiBold", "Bold"]]];
@@ -115,7 +115,7 @@ ${CAMPAIGN_DIRS.map((d) => { const ix = JSON.parse(fs.readFileSync(rel("social",
   return `<section id="${d}"><div class="wrap"><h2>${ix.name}</h2><p>${ix.posts.length} منشوراً جاهزاً للنشر، موجّهة ل${info.who}، وكلها تودّي لصفحة ${info.link}. نص كل منشور (الكابشن) والهاشتاقات في <a href="social/${d}/captions-ar.md" download>ملف النصوص</a>، وتقدر تعدّلها في الاستوديو من «حملات جاهزة».</p><div class="grid">${thumbs(ix.posts.map((x, i) => [`social/${d}/${x.file}`, `${i + 1}. ${x.name}`]))}</div></div></section>`; }).join("\n")}
 <section id="social"><div class="wrap"><h2>قوالب المنشورات</h2><p>أمثلة جاهزة، وخلفيات فاضية بالهوية تكمل عليها في Canva أو CapCut. وللقوالب القابلة للتعديل: jay-live.netlify.app/studio</p><div class="grid">${thumbs(SOCIAL.map((f) => [`social/${f}`, socialName(f)]))}</div></div></section>
 <section id="screens"><div class="wrap"><h2>شاشات التطبيق</h2><p>صور حقيقية من «جاي» بالوضع الداكن، تصلح للعروض والمنشورات. وشرحها بالأرقام في دليل الاستخدام: jay-live.netlify.app/guide</p><div class="grid">${thumbs(SCREENS.map(([f, n]) => [`screens/${f}.png`, n]))}</div></div></section>
-<section id="ig"><div class="wrap"><h2>الإنفوجرافيك</h2><p>سبع لوحات 1080×1350: أربع للإعلان، وثلاث تشرح الاستخدام.</p><div class="grid">${thumbs(IG.map(([f, n]) => [`infographics/${f}.png`, n]))}</div></div></section>
+<section id="ig"><div class="wrap"><h2>الإنفوجرافيك</h2><p>ثماني لوحات 1080×1350: أربع للإعلان، وأربع تشرح الاستخدام (منها استلام آمن للحضانات).</p><div class="grid">${thumbs(IG.map(([f, n]) => [`infographics/${f}.png`, n]))}</div></div></section>
 <section id="rules"><div class="wrap"><h2>قواعد الاستخدام</h2><div class="rules">
 <div class="yes"><h3>✓ افعل</h3><ul><li>استخدم الشعار الكامل مع الشعار النصي «دورك جاي.. وأنت مرتاح» في الإعلانات.</li><li>فوق الخلفيات الداكنة استخدم نسخة «للخلفيات الداكنة».</li><li>اترك حول الشعار مسافة فاضية بعرض التذكرة الصغيرة على الأقل.</li><li>الأخضر والكريمي أساس، والذهبي للمسات فقط.</li></ul></div>
 <div class="no"><h3>✕ لا تفعل</h3><ul><li>لا تغيّر ألوان الشعار ولا تمدّه أو تضغطه.</li><li>لا تحط الشعار الأخضر فوق خلفية خضراء.</li><li>لا تضيف ظلالاً أو تأثيرات على الشعار.</li><li>لا تكتب «جاي» بخط آخر بدل ملف الشعار.</li></ul></div></div></div></section>

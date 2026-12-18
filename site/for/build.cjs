@@ -61,6 +61,7 @@ const SECTORS = {
 };
 
 SECTORS.cafe = { nav: "المقاهي", custom: true };
+SECTORS.nursery = { nav: "الحضانات وأكاديميات الأطفال", custom: true };   // hand-made page (site/for/nursery/index.html)
 
 SECTORS.carwash = {
   nav: "مغاسل السيارات",
