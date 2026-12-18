@@ -31,7 +31,7 @@ export async function render(ctx) {
   let tab = store.get("dawri.admin.tab") ?? "overview";
   let days = store.get("dawri.admin.days") ?? 30;
   let list, ins, includeDemo = store.get("dawri.admin.demo");
-  let query = "", filter = "all";
+  let query = "", filter = "all", salesStart = null;
 
   async function load() {
     const [l, first] = await Promise.all([api.admin("list"), api.admin("insights", { days, include_demo: includeDemo === true })]);
@@ -107,7 +107,7 @@ export async function render(ctx) {
     const banner = k.includes_demo && k.demo ? h("div.banner", icon("flask"), h("span", `الأرقام تشمل ${num(k.demo)} محلات تجريبية. ألغِ «تضمين المحلات التجريبية» لترى المشتركين الحقيقيين فقط.`)) : null;
     if (tab === "overview") fill(body, banner, ...overview());
     else if (tab === "shops") fill(body, ...shops());
-    else if (tab === "sales") fill(body, salesView({ api, reload }));
+    else if (tab === "sales") { fill(body, salesView({ api, reload, start: salesStart })); salesStart = null; }
     else if (tab === "customers") fill(body, banner, ...customers());
     else fill(body, banner, ...tipsAndReports());
   }
@@ -324,8 +324,10 @@ export async function render(ctx) {
   }
   function shops() {
     const FILTERS = [["all", "الكل"], ["paid", "مدفوع"], ["trial", "تجربة"], ["risk", "معرّض للانسحاب"], ["off", "موقوف"]];
-    const rows = list.filter((b) => (includeDemo || !b.is_demo) && (filter === "all" || riskOf(b) === filter)
-      && (!query || `${b.name} ${b.owner_email ?? ""}`.toLowerCase().includes(query.toLowerCase())));
+    const visible = list.filter((b) => (includeDemo || !b.is_demo) && (!query || `${b.name} ${b.owner_email ?? ""}`.toLowerCase().includes(query.toLowerCase())));
+    const count = (k) => k === "all" ? visible.length : visible.filter((b) => riskOf(b) === k).length;
+    const rows = visible.filter((b) => filter === "all" || riskOf(b) === filter);
+    const open = (id) => { const b = list.find((x) => x.id === id); if (b) edit(b); else toast("هذا المحل غير موجود في القائمة. فعّل «تضمين المحلات التجريبية» إذا كان تجريبياً.", { error: true }); };
     const tableBody = h("tbody");
     const paint = () => fill(tableBody, ...rows.map((b) => h("tr",
       h("td", h("div.title", b.name), h("div.muted.small", b.owner_email ?? "")),
@@ -337,14 +339,17 @@ export async function render(ctx) {
         h("button.btn.btn-sm", { type: "button", onclick: () => edit(b) }, "إدارة"),
         b.branches?.[0]?.public_id ? h("a.btn.btn-sm.btn-ghost", { href: `./poster/${b.branches[0].public_id}`, target: "_blank", rel: "noopener", "data-testid": "shop-qr", title: "ملصقات QR للطباعة" }, icon("qrcode"), "QR") : null)))));
     paint();
+    if (!rows.length) fill(tableBody, h("tr", h("td", { colspan: 6 }, h("div.empty-row", { "data-testid": "shops-empty" },
+      h("span", visible.length ? `ما فيه محلات في «${FILTERS.find(([k2]) => k2 === filter)[1]}». عندك ${num(visible.length)} محل في الكل.` : query ? "ما فيه محل بهذا الاسم أو البريد." : "ما فيه محلات بعد. اضغط «إضافة عميل»."),
+      visible.length ? h("button.btn.btn-sm", { type: "button", "data-testid": "show-all", onclick: () => { filter = "all"; draw(); } }, "اعرض الكل") : null))));
     const lists = [];
-    if (ins.trials_ending.length) lists.push(card("تجارب على وشك الانتهاء", "hourglass", h("div.list", ins.trials_ending.map((t) => h("div.list-item",
+    if (ins.trials_ending.length) lists.push(card("تجارب على وشك الانتهاء", "hourglass", h("div.list", ins.trials_ending.map((t) => h("button.list-item.click", { type: "button", "data-testid": "trial-open", onclick: () => open(t.id), title: "افتح بيانات العميل" },
       h("div.grow", h("div.title", t.name), h("div.muted.small", `${t.owner_email ?? ""} · ${num(t.tickets)} تذكرة`)),
       h(`span.badge${t.days_left <= 2 ? ".danger" : ".warn"}`, t.days_left ? `باقي ${num(t.days_left)} يوم` : "تنتهي اليوم"),
-      t.engaged ? h("span.badge", "مستخدم بقوة") : null)))));
-    if (ins.at_risk.length) lists.push(card("معرّضون للانسحاب", "alert-triangle", h("div.list", ins.at_risk.map((r) => h("div.list-item",
+      t.engaged ? h("span.badge", "مستخدم بقوة") : null, icon("chevron-left"))))));
+    if (ins.at_risk.length) lists.push(card("معرّضون للانسحاب", "alert-triangle", h("div.list", ins.at_risk.map((r) => h("button.list-item.click", { type: "button", onclick: () => open(r.id), title: "افتح بيانات العميل" },
       h("div.grow", h("div.title", r.name), h("div.muted.small", r.owner_email ?? "")),
-      h("span.badge.danger", r.reason === "idle" ? "ما استخدم النظام ٧ أيام" : `${num(r.last7)} تذكرة بدل ${num(r.prev7)}`))))));
+      h("span.badge.danger", r.reason === "idle" ? "ما استخدم النظام ٧ أيام" : `${num(r.last7)} تذكرة بدل ${num(r.prev7)}`), icon("chevron-left"))))));
     return [
       lists.length ? h("div.adm-2", ...lists) : null,
       card(`المحلات (${num(rows.length)})`, "building-store",
@@ -353,7 +358,7 @@ export async function render(ctx) {
           h("label.field", { style: { flex: "1 1 220px", margin: 0 } }, h("span.sr", "بحث"), h("input", { type: "search", placeholder: "ابحث بالاسم أو البريد", value: query, "data-testid": "admin-search",
             oninput: (e) => { query = e.target.value; const pos = e.target.selectionStart; draw(); const inp = document.querySelector("[data-testid=admin-search]"); inp?.focus(); inp?.setSelectionRange(pos, pos); } })),
           h("button.btn.btn-sm", { type: "button", onclick: exportShops }, icon("table-export"), "Excel")),
-        h("div.chips", FILTERS.map(([k2, l]) => h("button.chip", { type: "button", "aria-pressed": String(filter === k2), onclick: () => { filter = k2; draw(); } }, l))),
+        h("div.chips", FILTERS.map(([k2, l]) => h("button.chip", { type: "button", "aria-pressed": String(filter === k2), "data-filter": k2, onclick: () => { filter = k2; draw(); } }, `${l} (${num(count(k2))})`))),
         h("div.table-wrap", h("table.simple", { "data-testid": "admin-table" },
           h("thead", h("tr", ["المحل", "الباقة", "ينتهي", "نوع العميل", "تذاكر ٣٠ يوم", ""].map((x) => h("th", x)))), tableBody))),
     ];
@@ -453,6 +458,9 @@ export async function render(ctx) {
       keep, sub.el, h("label.field", h("span", "ملاحظة داخلية"), note),
       h("div.list", b.branches.map((br) => h("div.list-item", h("span.grow", br.name), h("a.btn.btn-sm", { href: `./s/${br.public_id}`, target: "_blank", rel: "noopener" }, "الصفحة"),
         h("button.btn.btn-sm", { type: "button", onclick: () => view(br) }, "الأرقام")))),
+      h("div.grid2",
+        h("button.btn", { type: "button", "data-testid": "client-quote", onclick: () => toSales({ quote: { customer_name: b.name, email: b.owner_email ?? "", phone: b.phone ?? "", category: b.category, plan: b.plan } }) }, icon("file-dollar"), "عرض سعر"),
+        h("button.btn", { type: "button", "data-testid": "client-invoice", onclick: () => toSales({ invoice: b.id }) }, icon("receipt"), "فاتورة")),
       err,
       h("button.btn.btn-danger.btn-block", { type: "button", "data-testid": "delete-client", onclick: () => remove(b) }, icon("trash"), "حذف العميل")],
       actions: [{ id: "save-client", label: "احفظ", primary: true, onClick: async (close) => {
@@ -463,6 +471,11 @@ export async function render(ctx) {
           close(); toast("تم الحفظ"); await reload();
         } catch (e) { fieldErr(err, errorText(e)); }
       } }, { label: "إغلاق", ghost: true }] });
+  }
+
+  function toSales(start) {
+    document.querySelector(".sheet-backdrop")?.click();
+    salesStart = start; tab = "sales"; store.set("dawri.admin.tab", tab); draw();
   }
 
   async function remove(b) {

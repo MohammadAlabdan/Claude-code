@@ -81,6 +81,11 @@ p { margin: 0; }
 .list-item:first-child { border-top: 0; }
 .list-item .grow { flex: 1; min-width: 0; }
 .list-item .title { font-weight: 600; }
+button.list-item.click { width: 100%; background: none; border-inline: 0; border-bottom: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; border-radius: 10px; padding-inline: 8px; }
+button.list-item.click:first-child { border-top: 0; }
+button.list-item.click:hover { background: var(--ticket); }
+button.list-item.click > i:last-child { color: var(--muted); }
+.empty-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 22px 8px; color: var(--muted); text-align: center; }
 .badge { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--ticket); color: var(--accent); white-space: nowrap; }
 .badge.warn { background: color-mix(in srgb, var(--led) 25%, transparent); color: var(--amber); }
 .badge.danger { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }

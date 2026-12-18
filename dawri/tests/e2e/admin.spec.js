@@ -49,3 +49,32 @@ test("admin adds a client with start + duration, edits the type, then deletes it
   await page.click('[data-action="confirm-delete"]');
   await expect(page.getByTestId("admin-table")).not.toContainText("صالون الورد");
 });
+
+test("a new trial client is easy to reach: filter counts, «اعرض الكل», click the trial card, then a quote for that client", async ({ page }) => {
+  await page.goto("/admin");
+  await page.click('[data-demo-login="admin@demo.dawri.app"]');
+  await page.click('[data-tab="shops"]');
+  await page.getByTestId("add-client").click();
+  await page.fill('[data-testid="new-name"]', "صالون سارة");
+  await page.fill('[data-testid="new-email"]', "sara@example.com");
+  await page.fill('[data-testid="new-pass"]', "temporary-1");
+  await page.click('[data-action="create-client"]');
+  await expect(page.getByTestId("admin-table")).toContainText("صالون سارة");
+
+  // «مدفوع» hides a trial; the table says so and brings it back in one tap
+  await page.fill('[data-testid="admin-search"]', "سارة");
+  await page.click('[data-filter="paid"]');
+  await expect(page.getByTestId("shops-empty")).toContainText("عندك ١ محل في الكل");
+  await expect(page.getByTestId("admin-table")).not.toContainText("صالون سارة");
+  await page.getByTestId("show-all").click();
+  await expect(page.getByTestId("admin-table")).toContainText("صالون سارة");
+  await expect(page.locator('[data-filter="trial"]')).toContainText(/[1-9١-٩]/);
+
+  // the «تجارب على وشك الانتهاء» card opens the client
+  await page.getByTestId("trial-open").filter({ hasText: "صالون سارة" }).click();
+  await expect(page.locator(".sheet")).toContainText("sara@example.com");
+
+  // a quote for this client, already filled in
+  await page.getByTestId("client-quote").click();
+  await expect(page.getByTestId("q-customer")).toHaveValue("صالون سارة");
+});

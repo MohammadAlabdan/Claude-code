@@ -39,7 +39,8 @@ function studio({ title, form, preview, actions, testid }) {
   return { close, paint };
 }
 
-export function salesView({ api, reload }) {
+/** `start` opens straight into a new quote ({ quote: prefill }) or invoice ({ invoice: business_id }) for one client. */
+export function salesView({ api, reload, start = null }) {
   let section = store.get("dawri.sales.section") ?? "quotes";
   let d = null;
   const root = h("div.sales", h("p.muted", "جارٍ التحميل…"));
@@ -119,11 +120,12 @@ export function salesView({ api, reload }) {
       actions: [{ label: "تم", primary: true }] });
   }
 
-  function quoteEditor(src = null) {
+  function quoteEditor(src = null, prefill = {}) {
     const s = d.settings, plans = d.products.filter((p) => p.kind === "plan" && p.is_active), addons = d.products.filter((p) => p.kind === "addon" && p.is_active);
     const st = {
-      customer_name: src?.customer_name ?? "", contact_name: src?.contact_name ?? "", phone: src?.phone ?? "", email: src?.email ?? "", category: src?.category ?? "barber",
-      plan: src?.plan ?? (plans.find((p) => p.is_featured) ?? plans[0])?.code ?? null, cycle: src?.cycle ?? "month", months: src?.months ?? 1,
+      customer_name: src?.customer_name ?? prefill.customer_name ?? "", contact_name: src?.contact_name ?? prefill.contact_name ?? "", phone: src?.phone ?? prefill.phone ?? "",
+      email: src?.email ?? prefill.email ?? "", category: src?.category ?? prefill.category ?? "barber",
+      plan: src?.plan ?? prefill.plan ?? (plans.find((p) => p.is_featured) ?? plans[0])?.code ?? null, cycle: src?.cycle ?? "month", months: src?.months ?? 1,
       addons: new Set((src?.items ?? []).map((x) => x.code).filter((c) => c && product(c)?.kind === "addon")),
       items: (src?.items ?? []).map((x) => ({ ...x })), discount_pct: Number(src?.discount_pct ?? 0), valid_days: s.quote_valid_days, notes: src?.notes ?? "",
     };
@@ -241,9 +243,9 @@ export function salesView({ api, reload }) {
         { label: "تراجع", ghost: true }] });
   }
 
-  function invoiceEditor({ quote = null }) {
+  function invoiceEditor({ quote = null, businessId = null }) {
     const s = d.settings;
-    const st = { business_id: quote?.business_id ?? d.businesses[0]?.id ?? "", items: quote ? quote.items.map((x) => ({ ...x })) : [], discount_pct: Number(quote?.discount_pct ?? 0),
+    const st = { business_id: quote?.business_id ?? (d.businesses.some((x) => x.id === businessId) ? businessId : d.businesses[0]?.id) ?? "", items: quote ? quote.items.map((x) => ({ ...x })) : [], discount_pct: Number(quote?.discount_pct ?? 0),
       activate: true, months: quote ? (quote.cycle === "year" ? 12 : quote.months) : 1, period_start: today(), paid: true, pay_method: "bank", pay_reference: "", notes: "", buyer_vat: "", plan: quote?.plan ?? null };
     const fromPlan = () => { const b = d.businesses.find((x) => x.id === st.business_id); const p = product(b?.plan);
       st.plan = b?.plan ?? null; st.items = p ? [{ code: p.code, title: `باقة ${p.name} · اشتراك شهري`, qty: st.months, unit_price: Number(p.price) }] : [{ title: "", qty: 1, unit_price: 0 }]; };
@@ -385,6 +387,9 @@ export function salesView({ api, reload }) {
       h("div.set-save", h("button.btn.btn-primary", { type: "submit", "data-testid": "save-billing-settings" }, icon("device-floppy"), "احفظ البيانات")))];
   }
 
-  load().catch((x) => fill(root, h("p.err", errorText(x))));
+  load().then(() => {
+    if (start?.quote) { section = "quotes"; store.set("dawri.sales.section", section); draw(); quoteEditor(null, start.quote); }
+    else if (start?.invoice) { section = "invoices"; store.set("dawri.sales.section", section); draw(); invoiceEditor({ businessId: start.invoice }); }
+  }).catch((x) => fill(root, h("p.err", errorText(x))));
   return root;
 }
