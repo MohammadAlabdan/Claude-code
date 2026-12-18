@@ -26,5 +26,14 @@ mkdir -p studio
   printf '\n</body>\n</html>\n'
 } > studio/index.html
 
+# Usage catalog: site/guide.html (artifact fragment) → full page for Netlify at /guide/
+mkdir -p guide
+{
+  printf '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+  printf '<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">\n<style>body{margin:0}img{max-width:100%%}</style>\n</head>\n<body>\n'
+  cat guide.html
+  printf '\n</body>\n</html>\n'
+} > guide/index.html
+
 # Sector landing pages (/for/barber/, /for/salon/): site/for/build.cjs → site/for/<sector>/index.html
 node for/build.cjs

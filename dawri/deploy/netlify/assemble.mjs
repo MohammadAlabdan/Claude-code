@@ -40,6 +40,8 @@ if (existsSync(join(repo, "site/index.html"))) {
 if (existsSync(join(repo, "site/for"))) cpSync(join(repo, "site/for"), join(pub, "for"), { recursive: true, filter: (p) => !/\.cjs$/.test(p) });
 // social media studio and the brand kit (logos, profile pictures, ready post templates)
 if (existsSync(join(repo, "site/studio/index.html"))) cpSync(join(repo, "site/studio"), join(pub, "studio"), { recursive: true });
+// usage catalog (customer, staff, owner, admin, investor)
+if (existsSync(join(repo, "site/guide/index.html"))) cpSync(join(repo, "site/guide"), join(pub, "guide"), { recursive: true });
 // the brand kit ZIP and PDF are generated (not in git): build them when missing
 if (existsSync(join(repo, "brand/tools/build-kit.cjs")) && !existsSync(join(repo, "brand/jay-brand-kit.zip"))) execFileSync("node", ["brand/tools/build-kit.cjs"], { cwd: repo, stdio: "inherit" });
 if (existsSync(join(repo, "brand"))) cpSync(join(repo, "brand"), join(pub, "brand"), { recursive: true, filter: (p) => !/studio-ui\.png$|[\\/]tools([\\/]|$)/.test(p) });
