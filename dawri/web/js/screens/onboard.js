@@ -9,12 +9,14 @@ import { contractBanner } from "../billing/owner-docs.js";
 const ACTIVITIES = [
   ["barber", "حلاق", "scissors", "remote"], ["salon", "صالون", "brush", "remote"], ["clinic", "عيادة", "stethoscope", "remote"], ["lab", "مختبر", "flask", "remote"],
   ["cafe", "مقهى", "coffee", "receipt"], ["restaurant", "مطعم سريع", "burger", "receipt"], ["bakery", "مخبز", "bread", "receipt"],
-  ["carwash", "مغسلة سيارات", "car", "dropoff"], ["phone_repair", "صيانة جوالات", "device-mobile-cog", "dropoff"], ["other", "غير ذلك", "dots", "remote"],
+  ["carwash", "مغسلة سيارات", "car", "dropoff"], ["phone_repair", "صيانة جوالات", "device-mobile-cog", "dropoff"],
+  ["nursery", "حضانة وروضة", "mood-kid", "remote"], ["kids_sports", "أكاديمية رياضة أطفال", "ball-football", "remote"], ["other", "غير ذلك", "dots", "remote"],
 ];
 const SUGGESTED = {
   barber: [["حلاقة شعر", 20], ["حلاقة ذقن", 10], ["شعر وذقن", 30]], salon: [["قص شعر", 30], ["صبغة", 60], ["سشوار", 25]],
   clinic: [["كشف عام", 15], ["مراجعة", 10]], lab: [["سحب دم", 10], ["استلام نتائج", 5]], cafe: [["طلبات المقهى", 7]], restaurant: [["الطلبات", 10]],
-  bakery: [["الطلبات", 5]], carwash: [["غسيل خارجي", 25], ["غسيل داخلي وخارجي", 45]], phone_repair: [["تغيير شاشة", 60], ["تغيير بطارية", 30]], other: [["الخدمة", 15]],
+  bakery: [["الطلبات", 5]], carwash: [["غسيل خارجي", 25], ["غسيل داخلي وخارجي", 45]], phone_repair: [["تغيير شاشة", 60], ["تغيير بطارية", 30]],
+  nursery: [["استلام الأطفال", 5]], kids_sports: [["استلام اللاعبين", 5]], other: [["الخدمة", 15]],
 };
 const KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const LANGS = [["ar", "العربية"], ["en", "English"], ["ur", "اردو"], ["bn", "বাংলা"], ["fil", "Filipino"]];

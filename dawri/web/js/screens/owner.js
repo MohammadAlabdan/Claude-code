@@ -11,6 +11,8 @@ import { setTheme, currentTheme } from "../app.js";
 import { requireSession } from "./auth.js";
 import { QuestCard } from "../ui/quest.js";
 import { contractBanner, billingCard } from "../billing/owner-docs.js";
+import { isPickup } from "../pickup/ui.js";
+import { renderKids, KIDS_TABS } from "./owner-kids.js";
 
 const TABS = [
   { key: "home", href: "./owner", icon: "home", label: "الرئيسية" },
@@ -68,13 +70,16 @@ export async function render(ctx) {
   const f = br.features;
   const has = (x) => f.includes(x);
   shell.setTitle(bz.name);
-  shell.setTabs(TABS, tab);
+  const kidsMode = isPickup(bz.category);
+  shell.setTabs(kidsMode ? KIDS_TABS : TABS, kidsMode && !["home", "kids", "settings"].includes(tab) ? "home" : tab);
   shell.setActions(h("a.icon-btn", { href: `./s/${br.public_id}`, target: "_blank", rel: "noopener", "aria-label": "صفحة المحل" }, icon("external-link")));
 
   const refreshOverview = async () => { ov = await api.owner("overview"); br = ov.businesses.flatMap((b) => b.branches.map((x) => ({ ...x, business: b }))).find((x) => x.id === br.id) ?? br; };
   const draw = { home, queue, offers, pulse, settings }[tab] ?? home;
   const root = h("div.stack", { style: { gap: "16px" } });
   fill(shell.content, root);
+  // nurseries and kids' academies: «استلام آمن» pages instead of the queue pages
+  if (kidsMode && tab !== "settings") return renderKids(ctx, { api, br, bz, root, tab });
   await draw();
   const unsub = api.subscribe(br.public_id, () => (tab === "queue" || tab === "home") && draw().catch(() => {}), 8000);
   ctx.onCleanup(unsub);

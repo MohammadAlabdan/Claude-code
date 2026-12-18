@@ -7,6 +7,7 @@ import { store } from "./ui/dom.js";
 import { subscriptionEnd } from "./ui/subscription.js";
 import { billingApi } from "./billing/demo-billing.js";
 import { crmApi } from "./billing/demo-crm.js";
+import { pickupApi } from "./pickup/demo-pickup.js";
 
 const KEY = "dawri.demo.v3";
 const PASSWORD = "Dawri-Demo-2026";
@@ -40,26 +41,33 @@ const DEMO_HOURS = { rukn: ALL_DAY, aseel: ALL_DAY, lamaa: ALL_DAY };
 function seed() {
   const now = Date.now(), today = dayOf();
   const db = {
-    version: 3, seededAt: now, counters: {}, ready: [], redemptions: [], feedback: [], summaries: [], status: {}, pushSubs: [],
+    version: 4, seededAt: now, counters: {}, ready: [], redemptions: [], feedback: [], summaries: [], status: {}, pushSubs: [],
     users: [
       { id: "u-admin", email: "admin@demo.dawri.app" }, { id: "u-cafe", email: "cafe@demo.dawri.app" },
-      { id: "u-barber", email: "barber@demo.dawri.app" }, { id: "u-wash", email: "wash@demo.dawri.app" }],
+      { id: "u-barber", email: "barber@demo.dawri.app" }, { id: "u-wash", email: "wash@demo.dawri.app" },
+      { id: "u-nursery", email: "nursery@demo.dawri.app" }, { id: "u-academy", email: "academy@demo.dawri.app" }],
     admins: ["u-admin"],
     businesses: [
       { id: "biz-rukn", name: "مقهى الركن", slug: "alrukn-cafe", category: "cafe", plan: "growth", plan_until: iso(now + 365 * DAY_MS), trial_until: null, owner: "u-cafe", is_active: true, is_demo: true, created_at: iso(now - 90 * DAY_MS) },
       { id: "biz-aseel", name: "حلاق الأصيل", slug: "alaseel-barber", category: "barber", plan: "full", plan_until: iso(now + 365 * DAY_MS), trial_until: null, owner: "u-barber", is_active: true, is_demo: true, created_at: iso(now - 80 * DAY_MS) },
-      { id: "biz-lamaa", name: "مغسلة اللمعة", slug: "allamaa-wash", category: "carwash", plan: "basic", plan_until: iso(now + 365 * DAY_MS), trial_until: null, owner: "u-wash", is_active: true, is_demo: true, created_at: iso(now - 60 * DAY_MS) }],
+      { id: "biz-lamaa", name: "مغسلة اللمعة", slug: "allamaa-wash", category: "carwash", plan: "basic", plan_until: iso(now + 365 * DAY_MS), trial_until: null, owner: "u-wash", is_active: true, is_demo: true, created_at: iso(now - 60 * DAY_MS) },
+      { id: "biz-baraem", name: "روضة البراعم", slug: "albaraem-kg", category: "nursery", plan: "growth", plan_until: iso(now + 365 * DAY_MS), trial_until: null, owner: "u-nursery", is_active: true, is_demo: true, created_at: iso(now - 40 * DAY_MS) },
+      { id: "biz-nojoom", name: "أكاديمية نجوم الكرة", slug: "nojoom-academy", category: "kids_sports", plan: "basic", plan_until: iso(now + 365 * DAY_MS), trial_until: null, owner: "u-academy", is_active: true, is_demo: true, created_at: iso(now - 30 * DAY_MS) }],
     branches: [
       { id: "br-rukn", business_id: "biz-rukn", name: "مقهى الركن · الياسمين", public_id: "rukn2026", address: "حي الياسمين، الرياض", map_url: "https://maps.google.com/?q=Al+Yasmin+Riyadh", phone: "0112345671", google_review_url: "https://g.page/r/demo-alrukn/review", hours: DEMO_HOURS.rukn, settings: { avg_ticket_value_sar: 28 }, secret: "demo-secret-rukn" },
       { id: "br-aseel", business_id: "biz-aseel", name: "حلاق الأصيل · الملقا", public_id: "aseel2026", address: "حي الملقا، الرياض", map_url: "https://maps.google.com/?q=Al+Malqa+Riyadh", phone: "0112345672", google_review_url: "https://g.page/r/demo-alaseel/review", hours: DEMO_HOURS.aseel, settings: { avg_ticket_value_sar: 50, staff_languages: ["ar", "ur", "en"] }, secret: "demo-secret-aseel" },
-      { id: "br-lamaa", business_id: "biz-lamaa", name: "مغسلة اللمعة · النرجس", public_id: "lamaa2026", address: "حي النرجس، الرياض", map_url: "https://maps.google.com/?q=Al+Narjis+Riyadh", phone: "0112345673", google_review_url: null, hours: DEMO_HOURS.lamaa, settings: { avg_ticket_value_sar: 45, staff_languages: ["ar", "bn", "fil"] }, secret: "demo-secret-lamaa" }],
+      { id: "br-lamaa", business_id: "biz-lamaa", name: "مغسلة اللمعة · النرجس", public_id: "lamaa2026", address: "حي النرجس، الرياض", map_url: "https://maps.google.com/?q=Al+Narjis+Riyadh", phone: "0112345673", google_review_url: null, hours: DEMO_HOURS.lamaa, settings: { avg_ticket_value_sar: 45, staff_languages: ["ar", "bn", "fil"] }, secret: "demo-secret-lamaa" },
+      { id: "br-baraem", business_id: "biz-baraem", name: "روضة البراعم · الصحافة", public_id: "baraem2026", address: "حي الصحافة، الرياض", map_url: "https://maps.google.com/?q=Al+Sahafa+Riyadh", phone: "0112345674", google_review_url: null, hours: ALL_DAY, settings: {}, secret: "demo-secret-baraem" },
+      { id: "br-nojoom", business_id: "biz-nojoom", name: "أكاديمية نجوم الكرة · القيروان", public_id: "nojoom2026", address: "حي القيروان، الرياض", map_url: "https://maps.google.com/?q=Al+Qirawan+Riyadh", phone: "0112345675", google_review_url: null, hours: ALL_DAY, settings: {}, secret: "demo-secret-nojoom" }],
     services: [
       { id: "svc-rukn", branch_id: "br-rukn", name: "طلبات المقهى", mode: "receipt", avg_minutes: 7, is_active: true, sort: 0 },
       { id: "svc-hair", branch_id: "br-aseel", name: "حلاقة شعر", mode: "remote", avg_minutes: 20, is_active: true, sort: 0 },
       { id: "svc-beard", branch_id: "br-aseel", name: "حلاقة ذقن", mode: "remote", avg_minutes: 10, is_active: true, sort: 1 },
       { id: "svc-both", branch_id: "br-aseel", name: "شعر وذقن", mode: "remote", avg_minutes: 30, is_active: true, sort: 2 },
       { id: "svc-ext", branch_id: "br-lamaa", name: "غسيل خارجي", mode: "dropoff", avg_minutes: 25, is_active: true, sort: 0 },
-      { id: "svc-full", branch_id: "br-lamaa", name: "غسيل داخلي وخارجي", mode: "dropoff", avg_minutes: 45, is_active: true, sort: 1 }],
+      { id: "svc-full", branch_id: "br-lamaa", name: "غسيل داخلي وخارجي", mode: "dropoff", avg_minutes: 45, is_active: true, sort: 1 },
+      { id: "svc-baraem", branch_id: "br-baraem", name: "استلام الأطفال", mode: "remote", avg_minutes: 5, is_active: true, sort: 0 },
+      { id: "svc-nojoom", branch_id: "br-nojoom", name: "استلام اللاعبين", mode: "remote", avg_minutes: 5, is_active: true, sort: 0 }],
     providers: [
       { id: "pr-1", branch_id: "br-aseel", display_name: "كرسي ١ · أبو سعد", service_ids: null, is_active: true, created_at: iso(now - 50 * DAY_MS) },
       { id: "pr-2", branch_id: "br-aseel", display_name: "كرسي ٢ · ماجد", service_ids: null, is_active: true, created_at: iso(now - 50 * DAY_MS) },
@@ -68,11 +76,15 @@ function seed() {
       { id: "dev-rukn", branch_id: "br-rukn", label: "شاشة المطبخ", language: "ar", provider_id: null, token: "demo-staff-rukn-kitchen-000000000000", revoked_at: null, last_seen_at: null, created_at: iso(now - 30 * DAY_MS) },
       { id: "dev-aseel1", branch_id: "br-aseel", label: "كرسي ١", language: "ar", provider_id: "pr-1", token: "demo-staff-aseel-chair1-000000000000", revoked_at: null, last_seen_at: null, created_at: iso(now - 30 * DAY_MS) },
       { id: "dev-aseel2", branch_id: "br-aseel", label: "كرسي ٢", language: "ur", provider_id: "pr-2", token: "demo-staff-aseel-chair2-000000000000", revoked_at: null, last_seen_at: null, created_at: iso(now - 30 * DAY_MS) },
-      { id: "dev-lamaa", branch_id: "br-lamaa", label: "استقبال المغسلة", language: "bn", provider_id: null, token: "demo-staff-lamaa-front-0000000000000", revoked_at: null, last_seen_at: null, created_at: iso(now - 30 * DAY_MS) }],
+      { id: "dev-lamaa", branch_id: "br-lamaa", label: "استقبال المغسلة", language: "bn", provider_id: null, token: "demo-staff-lamaa-front-0000000000000", revoked_at: null, last_seen_at: null, created_at: iso(now - 30 * DAY_MS) },
+      { id: "dev-baraem", branch_id: "br-baraem", label: "بوابة الاستقبال", language: "ar", provider_id: null, token: "demo-staff-baraem-gate-000000000000", revoked_at: null, last_seen_at: null, created_at: iso(now - 30 * DAY_MS) },
+      { id: "dev-nojoom", branch_id: "br-nojoom", label: "بوابة الملعب", language: "ar", provider_id: null, token: "demo-staff-nojoom-gate-000000000000", revoked_at: null, last_seen_at: null, created_at: iso(now - 30 * DAY_MS) }],
     pages: {
       "br-rukn": { bio: "قهوة مختصة وحلا طازج كل يوم، على زاوية شارع الياسمين.", photos: [], highlights: ["قهوة مختصة", "جلسات خارجية"], is_published: true },
       "br-aseel": { bio: "حلاق رجالي من ٢٠١٢. ثلاثة كراسي، وأدوات معقمة لكل زبون.", photos: [], highlights: ["أدوات معقمة", "حلاقة أطفال", "مواقف قريبة"], is_published: true },
-      "br-lamaa": { bio: "غسيل يدوي بمواد آمنة على الطلاء، وتسليم في نفس اليوم.", photos: [], highlights: ["غسيل يدوي", "تلميع"], is_published: true } },
+      "br-lamaa": { bio: "غسيل يدوي بمواد آمنة على الطلاء، وتسليم في نفس اليوم.", photos: [], highlights: ["غسيل يدوي", "تلميع"], is_published: true },
+      "br-baraem": { bio: "روضة وحضانة من عمر سنتين إلى ست سنوات. نسلّم طفلك بيدك، برمز اليوم.", photos: [], highlights: ["استلام آمن برمز", "مجموعات صغيرة"], is_published: true },
+      "br-nojoom": { bio: "تدريب كرة قدم للأطفال من ٦ إلى ١٢ سنة، بعد العصر.", photos: [], highlights: ["مدربون معتمدون", "استلام آمن برمز"], is_published: true } },
     menu: [
       ["br-rukn", "قهوة", "قهوة اليوم", "محصول إثيوبي، تقطير", 14], ["br-rukn", "قهوة", "لاتيه", null, 18], ["br-rukn", "قهوة", "سبانش لاتيه", null, 20],
       ["br-rukn", "حلا", "كيكة تمر", "بصوص التوفي", 16], ["br-rukn", "حلا", "كوكيز", null, 9],
@@ -159,7 +171,7 @@ function seed() {
 let db = load();
 function load() {
   const d = store.get(KEY);
-  if (d?.version === 3 && dayOf(new Date(d.seededAt)) === dayOf()) return d;
+  if (d?.version === 4 && dayOf(new Date(d.seededAt)) === dayOf()) return d;
   const fresh = seed();
   store.set(KEY, fresh);
   return fresh;
@@ -767,6 +779,8 @@ function pick(row, cols) { const o = {}; for (const c of cols) if (row && c in r
 function ownerAction(user, action, body) {
   const billed = bill.owner(user, action, body);
   if (billed !== undefined) return billed;
+  const kids = pickup.owner(user, action, body);
+  if (kids !== undefined) return kids;
   switch (action) {
     case "overview":
       return {
@@ -969,7 +983,7 @@ export async function createApi() {
     publicTicket: wrap((tok) => ticketView(byToken(tok))),
     publicQuote: wrap((tok) => bill.publicQuote(tok)),
     acceptQuote: wrap((tok, name) => bill.acceptQuote(tok, name)),
-    customer: wrap((action, body = {}) => (customer[action] ?? fail("invalid_action"))(body)),
+    customer: wrap((action, body = {}) => (customer[action] ?? pickup.customer[action] ?? fail("invalid_action"))(body)),
     staff: wrap((action, body = {}) => {
       const d = deviceByToken(store.get("dawri.device"));
       d.last_seen_at = iso();
@@ -977,8 +991,8 @@ export async function createApi() {
         const b = branch(d.branch_id);
         return rotatingCode(b.secret, Math.floor(Date.now() / 60000)).then((code) => ({ code, expires_in: 60 - (Math.floor(Date.now() / 1000) % 60) }));
       }
-      const r = staffAction(d, action, body);
-      if (!["state", "redeem_check"].includes(action)) commit(branch(d.branch_id).public_id);
+      const r = action.startsWith("pickup_") ? pickup.staff(d, action, body) ?? fail("invalid_action") : staffAction(d, action, body);
+      if (!["state", "redeem_check", "pickup_state"].includes(action)) commit(branch(d.branch_id).public_id);
       return r;
     }),
     owner: wrap((action, body = {}) => ownerAction(requireUser(), action, body)),
@@ -1147,6 +1161,7 @@ const bill = billingApi({ getDb: () => db, commit, fail, uid, iso, users: () => 
   updateBusiness: (id, p) => { const z = db.businesses.find((x) => x.id === id); if (z) demoApplySub(z, p); },
   onAccepted: (q) => crm.afterBilling("quote_accepted", {}, { quote: q }) });
 // sales follow-up (leads, timeline, collection, renewals, offers)
+const pickup = pickupApi({ getDb: () => db, commit, fail, uid, iso, dayOf, branch, biz, ownedBranch: (u, id) => ownedBranch(u, id), base: () => new URL(".", document.baseURI).href });
 const crm = crmApi({ getDb: () => db, commit, fail, uid, iso, businesses: () => db.businesses, branches: () => db.branches, status: demoStatus });
 
 function demoApplySub(z, p) {

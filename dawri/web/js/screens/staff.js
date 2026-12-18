@@ -6,6 +6,7 @@ import { openSheet } from "../ui/sheet.js";
 import { toast } from "../ui/toast.js";
 import { Keypad } from "../ui/keypad.js";
 import { QR } from "../ui/qr.js";
+import { isPickup } from "../pickup/ui.js";
 
 const QUEUE_KEY = "dawri.staff.queue";
 
@@ -29,6 +30,11 @@ export async function render(ctx) {
   const L = state.device.language;
   await ctx.setLang("staff", L);
   document.documentElement.dir = langDir(L);
+  // nurseries and kids' academies: the gate screen of «استلام آمن» instead of the queue
+  if (isPickup(state.branch?.category)) {
+    document.documentElement.lang = "ar"; document.documentElement.dir = "rtl";
+    return (await import("./gate.js")).renderGate(ctx);
+  }
 
   // ---------- offline queue ----------
   const syncDot = h("span.sync-dot", { title: t("sync.ok"), role: "img", "aria-label": t("sync.ok") });

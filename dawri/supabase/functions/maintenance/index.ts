@@ -9,7 +9,9 @@ export default serve(async (req) => {
   requireCron(req);
   const r = await rpc<{ broadcast: string[] } & Record<string, unknown>>("maintenance_run", {});
   await broadcast(r.broadcast);
+  // «استلام آمن»: attendance and the hand-over record are kept a year
+  const pickup = await rpc("pickup_purge", {}).catch(() => null);
   // renewal reminders by approved WhatsApp template (only when the admin turned them on); never breaks the job
   const renewals = await sendRenewalReminders().catch(() => -1);
-  return json({ ok: true, ...r, renewals });
+  return json({ ok: true, ...r, renewals, pickup });
 });

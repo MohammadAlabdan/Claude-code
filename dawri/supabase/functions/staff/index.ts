@@ -43,6 +43,23 @@ export default serve(async (req, body) => {
       return json(await settle(await rpc("s_set_priority", { ...ticket(), p_reason: str(body, "reason", 20) })));
     case "set_busy":
       return json(await settle(await rpc("s_set_busy", { ...dev, p_level: str(body, "level", 10, false) })));
+    // ---------- «استلام آمن»: the gate screen of a nursery or a kids' academy ----------
+    case "pickup_state":
+      return json({ ...(await settle(await rpc("s_pickup_state", dev))), labels: STAFF_LABELS[d.language] ?? STAFF_LABELS.ar });
+    case "pickup_check_in":
+      return json(await settle(await rpc("s_pickup_check_in", { ...dev, p_kid: uuid(body, "kid_id") })));
+    case "pickup_absent":
+      return json(await settle(await rpc("s_pickup_absent", { ...dev, p_kid: uuid(body, "kid_id") })));
+    case "pickup_undo":
+      return json(await settle(await rpc("s_pickup_undo", { ...dev, p_kid: uuid(body, "kid_id") })));
+    case "pickup_ready":
+      return json(await settle(await rpc("s_pickup_ready", { ...dev, p_family: uuid(body, "family_id") })));
+    case "pickup_handover": {
+      const kids = Array.isArray(body.kid_ids) ? body.kid_ids.slice(0, 8).map((_: unknown, i: number) => uuid(body.kid_ids as Record<string, unknown>, String(i))) : [];
+      return json(await settle(await rpc("s_pickup_handover", {
+        ...dev, p_family: uuid(body, "family_id"), p_kids: kids, p_guardian: uuid(body, "guardian_id"), p_code: str(body, "code", 4),
+      })));
+    }
     case "rotating_code":
       return json(await settle(await rpc("s_rotating_code", dev)));
     case "redeem_check":

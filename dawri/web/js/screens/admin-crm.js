@@ -16,7 +16,7 @@ export const STAGES = [["new", "جديد", "sparkles"], ["contacted", "تواص�
   ["trial", "تجربة", "hourglass"], ["won", "مشترك", "trophy"], ["lost", "خسرناه", "mood-sad"]];
 const STAGE_AR = Object.fromEntries(STAGES.map(([k, l]) => [k, l]));
 const CATS = { barber: "حلاق", salon: "مشغل نسائي", cafe: "مقهى", restaurant: "مطعم", bakery: "مخبز", clinic: "عيادة", lab: "مختبر",
-  carwash: "مغسلة سيارات", phone_repair: "صيانة جوالات", other: "أخرى" };
+  carwash: "مغسلة سيارات", phone_repair: "صيانة جوالات", nursery: "حضانة وروضة", kids_sports: "أكاديمية رياضة أطفال", other: "أخرى" };
 const KIND = { note: ["ملاحظة", "note"], call: ["مكالمة", "phone-call"], whatsapp: ["واتساب", "brand-whatsapp"], meeting: ["زيارة", "map-pin"],
   created: ["إضافة", "user-plus"], status: ["الاشتراك", "calendar-check"], quote: ["عرض سعر", "file-dollar"], invoice: ["فاتورة", "receipt"],
   payment: ["دفع", "cash"], reminder: ["تذكير سداد", "bell-ringing"], renewal: ["تذكير تجديد", "refresh"], grant: ["عرض خاص", "gift"], stage: ["مرحلة", "arrow-big-left"] };

@@ -1,9 +1,9 @@
 // Jay service worker: offline shell, Web Push, notification clicks.
-const VERSION = "dawri-v17";
+const VERSION = "dawri-v18";
 const SHELL = [
-  "./", "./index.html", "./config.js", "./manifest.webmanifest", "./css/tokens.css", "./css/app.css", "./assets/logo.svg",
+  "./", "./index.html", "./config.js", "./manifest.webmanifest", "./css/tokens.css", "./css/app.css", "./css/kids.css", "./assets/logo.svg",
   "./js/app.js", "./js/i18n.js", "./js/errors.js", "./js/ui/dom.js", "./js/ui/sheet.js", "./js/ui/toast.js", "./js/ui/components.js",
-  "./js/ui/push.js", "./js/screens/shop.js", "./js/screens/ticket.js", "./i18n/customer.ar.json", "./i18n/customer.en.json",
+  "./js/ui/push.js", "./js/screens/shop.js", "./js/screens/ticket.js", "./js/screens/family.js", "./js/pickup/ui.js", "./i18n/customer.ar.json", "./i18n/customer.en.json",
   "./assets/icons/icon-192.png",
 ];
 
@@ -47,7 +47,7 @@ self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const target = new URL(e.notification.data?.url || "./", self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
-    const same = wins.find((w) => w.url.startsWith(target)) ?? wins.find((w) => /\/(t|s)\//.test(new URL(w.url).pathname));
+    const same = wins.find((w) => w.url.startsWith(target)) ?? wins.find((w) => /\/(t|s|k)\//.test(new URL(w.url).pathname));
     if (same) return same.focus().then((w) => (w && !w.url.startsWith(target) ? w.navigate(target) : w));
     return self.clients.openWindow(target);
   }));

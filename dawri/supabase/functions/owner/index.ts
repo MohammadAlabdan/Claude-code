@@ -30,6 +30,23 @@ export default serve(async (req, body) => {
       return json(await rpcOk("o_invoice", { p_user: user.id, p_invoice: uuid(body, "invoice_id") }));
     case "quote_link":
       return json(await rpcOk("o_quote_link", { p_user: user.id, p_token: str(body, "token", 40) }));
+    // ---------- «استلام آمن»: families, children and the hand-over record ----------
+    case "kids":
+      return json(await rpcOk("o_kids", { p_user: user.id, p_branch: branch() }));
+    case "family_save": {
+      const r = await settle(await rpc("o_family_save", { p_user: user.id, p_branch: branch(), p: body.family ?? {} }));
+      return json({ ...r, link: r.token ? `${env("SITE_URL", "")}/k/${r.token}` : null });
+    }
+    case "family_link": {
+      const r = await rpcOk<{ token: string }>("o_family_link", { p_user: user.id, p_family: uuid(body, "family_id") });
+      return json({ ...r, link: `${env("SITE_URL", "")}/k/${r.token}` });
+    }
+    case "family_delete":
+      return json(await settle(await rpc("o_family_delete", { p_user: user.id, p_family: uuid(body, "family_id") })));
+    case "pickup_log": {
+      const day = typeof body.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.day) ? body.day : null;
+      return json(await rpcOk("o_pickup_log", { p_user: user.id, p_branch: branch(), p_day: day }));
+    }
     case "overview":
       return json(await rpcOk("o_overview", { p_user: user.id }));
 

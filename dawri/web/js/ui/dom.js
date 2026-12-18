@@ -54,8 +54,8 @@ export const store = {
   del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
 };
 
-/** The shop's colour by activity: women's salons mauve, car washes aqua, cafés coffee. Barbers and everything else keep the brand teal. */
-const SECTORS = { salon: "salon", carwash: "carwash", cafe: "cafe" };
+/** The shop's colour by activity: women's salons mauve, car washes aqua, cafés coffee, nurseries and kids' academies a crayon box. Barbers and everything else keep the brand teal. */
+const SECTORS = { salon: "salon", carwash: "carwash", cafe: "cafe", nursery: "kids", kids_sports: "kids" };
 export function setSector(category) {
   const s = SECTORS[category];
   if (s) document.documentElement.dataset.sector = s; else delete document.documentElement.dataset.sector;

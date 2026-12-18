@@ -54,7 +54,7 @@ export function requireSession(ctx, { title = "دخول صاحب المحل", le
       h("p.muted.small", "البيانات هنا أمثلة ولا تُحفظ. لتسجيل محلك فعلياً افتح صفحة التسجيل الحقيقية."),
       h("a.btn.btn-primary.btn-block", { href: "https://jay-live.netlify.app/start" + location.search, "data-real-signup": "" }, "سجّل محلك الحقيقي ←"));
     const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    const accounts = [["barber@demo.dawri.app", "حلاق الأصيل · المتكاملة"], ["cafe@demo.dawri.app", "مقهى الركن · النمو"], ["wash@demo.dawri.app", "مغسلة اللمعة · الأساسية"]];
+    const accounts = [["barber@demo.dawri.app", "حلاق الأصيل · المتكاملة"], ["cafe@demo.dawri.app", "مقهى الركن · النمو"], ["wash@demo.dawri.app", "مغسلة اللمعة · الأساسية"], ["nursery@demo.dawri.app", "روضة البراعم · استلام آمن"], ["academy@demo.dawri.app", "أكاديمية نجوم الكرة · استلام آمن"]];
     if (local) accounts.push(["admin@demo.dawri.app", "مدير المنصة"]);
     return h("section.card", h("div.card-head", icon("flask"), h("h3", "حسابات تجريبية (للعرض فقط)")), h("p.muted.small", "كلمة المرور لكل الحسابات: Dawri-Demo-2026"),
       h("div.stack", accounts.map(([em, label]) => h("button.btn.btn-block", { type: "button", "data-demo-login": em, onclick: async () => { resolve(await api.auth.signIn(em, "Dawri-Demo-2026")); } }, label))));

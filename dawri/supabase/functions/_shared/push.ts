@@ -38,6 +38,9 @@ async function sendAll(subs: Sub[], payload: Record<string, unknown>) {
 
 export interface Notify {
   ticket_id?: string;
+  family_id?: string;   // «استلام آمن»: the parent's phones
+  name?: string;
+  by?: string;
   owner_branch_id?: string;
   kind: string;
   stage?: string;
@@ -78,6 +81,12 @@ export async function deliver(notify: Notify[] | undefined) {
   await Promise.all(notify.filter((n) => n.kind === "quiet" && n.endpoint).map((n) =>
     sendAll([{ id: "", endpoint: n.endpoint!, p256dh: n.p256dh!, auth: n.auth! }],
       { ...quietPush(n.lang ?? "ar", n.shop ?? "جاي", n.count ?? 0), kind: "quiet", tag: `quiet-${n.public_id}`, url: `/s/${n.public_id ?? ""}`, vibrate: true })));
+  // «استلام آمن»: check-in, ready at the gate, handed over
+  for (const n of notify.filter((x) => x.family_id)) {
+    const { data: subs } = await db.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("family_id", n.family_id!);
+    if (!subs?.length) continue;
+    await sendAll(subs, { ...familyPush(n.kind, n.name ?? "", n.by), kind: n.kind, tag: `family-${n.family_id}-${n.kind}`, url: "/k", vibrate: n.kind !== "kid_in" });
+  }
   for (const n of notify.filter((x) => x.owner_branch_id)) {
     const { data: owner } = await db.from("branches").select("businesses(owner_user_id)").eq("id", n.owner_branch_id!).single();
     const ownerId = (owner as { businesses?: { owner_user_id?: string } } | null)?.businesses?.owner_user_id;
@@ -85,6 +94,14 @@ export async function deliver(notify: Notify[] | undefined) {
     const { data: subs } = await db.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("owner_user_id", ownerId);
     await sendAll(subs ?? [], { ...ownerBusyAlert(n.count ?? 0), kind: n.kind, url: "/owner" });
   }
+}
+
+/** The parent's notices, in plain Arabic. */
+export function familyPush(kind: string, name: string, by?: string): { title: string; body: string } {
+  if (kind === "kid_in") return { title: `تسجيل حضور: ${name} ✓`, body: "سجّلت المعلمة الحضور الحين. يوم سعيد!" };
+  if (kind === "kid_ready") return { title: `${name} عند البوابة`, body: "جهّزنا الاستلام، وننتظركم عند البوابة مع المعلمة." };
+  if (kind === "kid_out") return { title: `تم استلام ${name}`, body: by ? `المستلم: ${by}. توصلون بالسلامة!` : "توصلون بالسلامة!" };
+  return { title: "جاي", body: name };
 }
 
 /** Push a plain message to every device of an owner (evening summary). */

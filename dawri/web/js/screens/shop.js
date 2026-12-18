@@ -9,6 +9,7 @@ import { QuestCard } from "../ui/quest.js";
 import { setTheme } from "../app.js";
 import { ApiError } from "../errors.js";
 import { subscribePush, pushSupported, needsInstallForPush, localNotify } from "../ui/push.js";
+import { isPickup } from "../pickup/ui.js";
 
 const KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const fmtHours = (ivs) => ivs.map(([o, c]) => (o === c ? t("shop.all_day") : `${o}–${c}`)).join("، ");
@@ -157,6 +158,7 @@ export async function render(ctx) {
   function paint() {
     const b = data.branch, f = data.features;
     shell.setTitle(b.business_name);
+    if (isPickup(b.category)) return fill(root, kidsLanding(data));   // nurseries and kids' academies: no queue, «استلام آمن»
     const today = KEYS[new Date(Date.now() + 3 * 3600000).getUTCDay()];
     const hoursToday = fmtHours(b.hours[today] ?? []);
     const photo = data.page?.photos?.[0];
@@ -372,4 +374,24 @@ export async function render(ctx) {
       h("form.row", { onsubmit: ask, style: { flexWrap: "nowrap" } }, h("label.field", { style: { flex: 1 } }, h("span.sr", t("qa.title")), input),
         h("button.btn.btn-primary", { type: "submit", "aria-label": t("qa.send") }, icon("send"))));
   }
+}
+
+/** The public page of a nursery or a kids' academy: what «استلام آمن» is, and the way back to the family's card. */
+function kidsLanding(data) {
+  const b = data.branch, sports = b.category === "kids_sports", place = sports ? "الأكاديمية" : "الروضة";
+  const mine = store.get("dawri.families", []).filter((x) => x.pid === b.public_id);
+  return h("div.kd",
+    h("section.kd-hero", h("span.kd-cloud"), h("span.kd-shop", icon(sports ? "ball-football" : "school"), "استلام آمن"),
+      h("h1", b.business_name), h("p", data.page?.bio ?? `${place} تسلّم طفلك بيدك، برمز يتغيّر كل يوم.`)),
+    mine.length ? h("div.stack", mine.map((x) => h("a.btn.btn-primary.btn-block.kd-go", { href: `./k/${x.token}`, "data-family-open": "" }, icon("heart-handshake"), ` بطاقة ${x.label}`)))
+      : h("p.kd-note", icon("link"), `عندك طفل في ${place}؟ افتح رابط العائلة اللي وصلك منهم، ويبقى محفوظ على جوالك.`),
+    h("div.kd-steps3",
+      h("div.c0", icon("pencil"), h("b", "الصباح"), h("span", "تسجيل الحضور بلمسة، ويوصلك تنبيه.")),
+      h("div.c1", icon("car"), h("b", "أنا في الطريق"), h("span", `تضغط قبل ما تتحرك، و${place} تجهّز طفلك.`)),
+      h("div.c2", icon("shield-check"), h("b", "التسليم برمز"), h("span", "لشخص في قائمتك فقط، ومعه رمز اليوم."))),
+    h("section.kd-card", h("h3", icon("map-pin"), "التواصل"),
+      b.address ? h("p", b.address) : null,
+      h("div.row", { style: { gap: "8px" } },
+        b.phone ? h("a.btn", { href: `tel:${b.phone}`, style: { flex: 1 } }, icon("phone"), " اتصال") : null,
+        b.map_url ? h("a.btn", { href: b.map_url, target: "_blank", rel: "noopener", style: { flex: 1 } }, icon("map-2"), " الموقع") : null)));
 }

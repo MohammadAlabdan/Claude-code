@@ -7,7 +7,7 @@ import { toast } from "../ui/toast.js";
 import { Paper, ContractPaper, compute, sar, money, docDate, statusPill } from "../billing/doc.js";
 
 const CATS = { barber: "حلاق", salon: "مشغل نسائي", cafe: "مقهى", restaurant: "مطعم", bakery: "مخبز", clinic: "عيادة", lab: "مختبر",
-  carwash: "مغسلة سيارات", phone_repair: "صيانة جوالات", other: "أخرى" };
+  carwash: "مغسلة سيارات", phone_repair: "صيانة جوالات", nursery: "حضانة وروضة", kids_sports: "أكاديمية رياضة أطفال", other: "أخرى" };
 const SECTIONS = [["quotes", "عروض الأسعار", "file-dollar"], ["invoices", "الفواتير", "receipt"], ["products", "الباقات والمنتجات", "package"],
   ["contract", "الاتفاقية", "file-certificate"], ["settings", "بيانات المنشأة", "building-bank"]];
 const PLACEHOLDERS = [["{{business_name}}", "اسم المحل"], ["{{owner_email}}", "بريد المالك"], ["{{plan_name}}", "الباقة"], ["{{plan_price}}", "سعر الباقة"],
