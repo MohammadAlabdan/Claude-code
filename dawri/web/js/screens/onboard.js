@@ -16,6 +16,29 @@ const SUGGESTED = {
   cafe: [["طلبات المقهى", 7]], restaurant: [["الطلبات", 10]],
   nursery: [["استلام الأطفال", 5]], kids_sports: [["استلام اللاعبين", 5]],
 };
+// Wording per activity, so a nursery never reads «محلك جاهز».
+// place: «اسم المحل»… · ready: the finish title · cheer: the hand-written line · staff: who pairs and what opens.
+const COPY = {
+  cafe: { place: "المقهى", example: "مثلاً: مقهى الركن", build: "جهّز مقهاي", ready: "مقهاك جاهز على جاي", cheer: "مبروك، أول طلب على الطريق", page: "رابط صفحة المقهى", poster: "ملصق QR للكاونتر",
+    staffTitle: "اربط جهاز الباريستا", staffLead: "امسح هذا الرمز من جوال الباريستا أو جهاز الكاونتر، ويفتح شاشة الطلبات: يكتب رقم الطلب ويضغط «جاهز». يظهر مرة وحدة.",
+    lead: "الزبون يدفع ويكتب رقم طلبه من الفاتورة، والباريستا يضغط «جاهز» فيرن جواله. اكتب نوع الطلبات ومتوسط دقائق التجهيز.", dash: "ادخل لوحة المقهى" },
+  restaurant: { place: "المطعم", example: "مثلاً: مطعم الديرة", build: "جهّز مطعمي", ready: "مطعمك جاهز على جاي", cheer: "مبروك، أول طلب على الطريق", page: "رابط صفحة المطعم", poster: "ملصق QR للكاونتر",
+    staffTitle: "اربط جهاز المطبخ أو الكاونتر", staffLead: "امسح هذا الرمز من جهاز المطبخ أو الكاونتر، ويفتح شاشة الطلبات: يكتب رقم الطلب ويضغط «جاهز». يظهر مرة وحدة.",
+    lead: "الزبون يدفع ويكتب رقم طلبه من الفاتورة، والمطبخ يضغط «جاهز» فيرن جواله. اكتب نوع الطلبات ومتوسط دقائق التجهيز.", dash: "ادخل لوحة المطعم" },
+  nursery: { place: "الروضة", example: "مثلاً: روضة البراعم", build: "جهّز روضتي", ready: "روضتك جاهزة على جاي", cheer: "مبروك، بوابتك صارت أأمن", page: "رابط صفحة الروضة", poster: "ملصق QR لأولياء الأمور",
+    staffTitle: "اربط جهاز البوابة", staffLead: "امسح هذا الرمز من جوال المعلمة أو موظف البوابة، ويفتح شاشة البوابة: الحضور بلمسة، ومن في الطريق، والتسليم برمز اليوم. يظهر مرة وحدة.",
+    lead: "استلام آمن: وليّ الأمر يضغط «أنا في الطريق»، والطفل يُسلَّم لشخص مصرّح له وبرمز اليوم. اكتب اسم الاستلام ومتوسط دقائق تجهيز الطفل.", dash: "ادخل لوحة الروضة وأضف العائلات" },
+  kids_sports: { place: "الأكاديمية", example: "مثلاً: أكاديمية النجوم", build: "جهّز أكاديميتي", ready: "أكاديميتك جاهزة على جاي", cheer: "مبروك، التمرين ينتهي بتسليم مرتّب", page: "رابط صفحة الأكاديمية", poster: "ملصق QR لأولياء الأمور",
+    staffTitle: "اربط جوال المدرب أو موظف البوابة", staffLead: "امسح هذا الرمز من جوال المدرب أو موظف البوابة، ويفتح شاشة البوابة: الحضور بلمسة، ومن في الطريق، والتسليم برمز اليوم. يظهر مرة وحدة.",
+    lead: "استلام آمن: وليّ الأمر يضغط «أنا في الطريق» قبل نهاية التمرين، واللاعب يُسلَّم لشخص مصرّح له وبرمز اليوم. اكتب اسم الاستلام ومتوسط دقائق تجهيز اللاعب.", dash: "ادخل لوحة الأكاديمية وأضف العائلات" },
+  barber: { place: "المحل", example: "مثلاً: حلاق الأصيل", build: "جهّز محلي", ready: "محلك جاهز على جاي", cheer: "مبروك، أول زبون على الطريق", page: "رابط صفحة المحل", poster: "ملصق QR",
+    staffTitle: "اربط جوال الحلاق", staffLead: "امسح هذا الرمز من جوال الحلاق، ويفتح شاشة النداء مباشرة: «التالي» بلمسة. يظهر مرة وحدة.",
+    lead: "الزبون ياخذ دوره من برّا ويجيه تنبيه قبل دوره. اكتب كل خدمة ومتوسط دقائقها.", dash: "ادخل لوحة المحل" },
+  salon: { place: "الصالون", example: "مثلاً: صالون لمسة", build: "جهّز صالوني", ready: "صالونك جاهز على جاي", cheer: "مبروك، أول عميلة على الطريق", page: "رابط صفحة الصالون", poster: "ملصق QR",
+    staffTitle: "اربط جوال الاستقبال أو المختصة", staffLead: "امسح هذا الرمز من جوال الاستقبال أو المختصة، ويفتح شاشة النداء مباشرة. يظهر مرة وحدة.",
+    lead: "العميلة تاخذ دورها من بيتها، وتجي لما يقرب دورها. اكتب كل خدمة ومتوسط دقائقها.", dash: "ادخل لوحة الصالون" },
+};
+const copyOf = (cat) => COPY[cat] ?? COPY.barber;
 const KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const LANGS = [["ar", "العربية"], ["en", "English"], ["ur", "اردو"], ["bn", "বাংলা"], ["fil", "Filipino"]];
 
@@ -55,10 +78,11 @@ export async function render(ctx) {
   }
 
   function name() {
-    const n = h("input", { id: "ob-name", maxlength: 80, value: data.business_name, placeholder: "مثلاً: حلاق الأصيل" });
+    const c = copyOf(data.category);
+    const n = h("input", { id: "ob-name", maxlength: 80, value: data.business_name, placeholder: c.example });
     const d = h("input", { id: "ob-district", maxlength: 100, value: data.district, placeholder: "مثلاً: حي الملقا، الرياض" });
-    frame("اسم المحل والحي", null, h("div.stack", h("label.field", h("span", "اسم المحل"), n), h("label.field", h("span", "الحي والمدينة"), d)),
-      { onNext: () => { data.business_name = n.value.trim(); data.district = d.value.trim(); return data.business_name.length < 2 ? "اكتب اسم المحل" : null; } });
+    frame(`اسم ${c.place} والحي`, null, h("div.stack", h("label.field", h("span", `اسم ${c.place}`), n), h("label.field", h("span", "الحي والمدينة"), d)),
+      { onNext: () => { data.business_name = n.value.trim(); data.district = d.value.trim(); return data.business_name.length < 2 ? `اكتب اسم ${c.place}` : null; } });
   }
 
   function services() {
@@ -70,7 +94,7 @@ export async function render(ctx) {
       h("label.field", { style: { flex: 1 } }, h("span.sr", "الدقائق"), h("input", { type: "number", min: 1, max: 600, value: s.avg_minutes, oninput: (e) => (s.avg_minutes = +e.target.value) })),
       h("button.icon-btn", { type: "button", "aria-label": "حذف", onclick: () => { data.services.splice(i, 1); draw(); } }, icon("trash")))));
     draw();
-    frame("الخدمات", { remote: "وضع العمل: احجز دورك من برّا. اكتب كل خدمة ومتوسط دقائقها.", receipt: "وضع العمل: ادفع وانتظر. الزبون يكتب رقم طلبه من الفاتورة.", dropoff: "وضع العمل: سلّم وارجع. تسجّل السيارة أو الجهاز ويتابع الزبون من جواله." }[mode],
+    frame("الخدمات", copyOf(data.category).lead,
       h("div.stack", h("div.row.muted.small", h("span", { style: { flex: 2 } }, "الخدمة"), h("span", { style: { flex: 1 } }, "دقائق"), h("span", { style: { width: "48px" } })), list,
         h("button.btn", { type: "button", onclick: () => { data.services.push({ name: "", avg_minutes: 15, mode }); draw(); } }, icon("plus"), "خدمة أخرى")),
       { onNext: () => { data.services = data.services.filter((s) => s.name.trim()); return data.services.length ? null : "أضف خدمة واحدة على الأقل"; } });
@@ -86,7 +110,7 @@ export async function render(ctx) {
 
   function language() {
     const chips = h("div.chips", LANGS.map(([k, v]) => h("button.chip", { type: "button", "aria-pressed": String(data.staff_language === k), onclick: (e) => { data.staff_language = k; chips.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", String(x === e.currentTarget))); } }, v)));
-    frame("لغة شاشة الموظف", "الموظف يشوف الشاشة بلغته، والزبون يشوف العربية.", chips, { next: "جهّز محلي", onNext: async () => {
+    frame("لغة شاشة الموظف", "الموظف يشوف الشاشة بلغته، والزبون يشوف العربية.", chips, { next: copyOf(data.category).build, onNext: async () => {
       try {
         const r = await api.onboard({ business_name: data.business_name, category: data.category, district: data.district, staff_language: data.staff_language,
           services: data.services.map((s) => ({ name: s.name.trim(), mode: s.mode, avg_minutes: s.avg_minutes || 15 })),
@@ -98,7 +122,7 @@ export async function render(ctx) {
   }
 
   async function finish() {
-    const r = data.result;
+    const r = data.result, c = copyOf(data.category);
     store.del("dawri.onboard.draft");
     const qt = store.get("dawri.quote");
     if (qt) { try { await api.owner("quote_link", { token: qt }); } catch { /* the quote may be linked already */ } store.del("dawri.quote"); }
@@ -106,14 +130,14 @@ export async function render(ctx) {
     store.set("dawri.owner.branch", r.branch_id);
     toast("جاهز!");
     fill(shell.content, 
-      h("section.card.center", { style: { justifyItems: "center" }, "data-testid": "onboard-done" }, icon("circle-check"), h("h2", "محلك جاهز على جاي"),
-        h("p.badge.warn", `تجربة مجانية ${num(14)} يوم`), h("p.hand", "مبروك، أول زبون على الطريق")),
+      h("section.card.center", { style: { justifyItems: "center" }, "data-testid": "onboard-done" }, icon("circle-check"), h("h2", c.ready),
+        h("p.badge.warn", `تجربة مجانية ${num(14)} يوم`), h("p.hand", c.cheer)),
       contractBanner(api, billing, () => { document.querySelector("[data-testid=contract-banner]")?.remove(); }),
-      h("section.card", h("div.card-head", icon("link"), h("h3", "رابط صفحة المحل")), h("p.small", { dir: "ltr", style: { wordBreak: "break-all" } }, r.shop_url),
-        h("div.grid2", h("a.btn", { href: `./s/${r.public_id}` }, "افتح الصفحة"), h("a.btn", { href: "./owner/poster" }, icon("printer"), "ملصق QR"))),
-      h("section.card", h("div.card-head", icon("device-mobile"), h("h3", "اربط جوال الموظف")), h("p.muted.small", "امسح هذا الرمز من جوال الموظف، ويفتح شاشة النداء مباشرة. يظهر مرة وحدة."),
+      h("section.card", h("div.card-head", icon("link"), h("h3", c.page)), h("p.small", { dir: "ltr", style: { wordBreak: "break-all" } }, r.shop_url),
+        h("div.grid2", h("a.btn", { href: `./s/${r.public_id}` }, "افتح الصفحة"), h("a.btn", { href: "./owner/poster" }, icon("printer"), c.poster))),
+      h("section.card", h("div.card-head", icon("device-mobile"), h("h3", c.staffTitle)), h("p.muted.small", c.staffLead),
         QR(r.pairing_url, { label: "رابط ربط الموظف" }), h("p.small", { dir: "ltr", style: { wordBreak: "break-all" } }, r.pairing_url)),
-      h("a.btn.btn-primary.btn-block", { href: "./owner" }, "ادخل لوحة المحل"));
+      h("a.btn.btn-primary.btn-block", { href: "./owner", "data-testid": "onboard-dashboard" }, c.dash));
   }
 
   steps[0]();

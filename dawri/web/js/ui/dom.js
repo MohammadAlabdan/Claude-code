@@ -55,6 +55,9 @@ export const store = {
 };
 
 /** The shop's colour by activity: women's salons mauve, cafés coffee, nurseries and kids' academies a crayon box. Barbers and everything else keep the brand teal. */
+// What the owner calls their place, so a nursery reads «صفحة الروضة» and not «صفحة المحل».
+const PLACE = { cafe: "المقهى", restaurant: "المطعم", nursery: "الروضة", kids_sports: "الأكاديمية", salon: "الصالون" };
+export const placeName = (category) => PLACE[category] ?? "المحل";
 const SECTORS = { salon: "salon", cafe: "cafe", nursery: "kids", kids_sports: "kids" };
 export function setSector(category) {
   const s = SECTORS[category];

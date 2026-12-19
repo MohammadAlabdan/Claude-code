@@ -1,5 +1,5 @@
 // Owner app /owner/{home|queue|offers|pulse|settings}. Arabic only. Locked features show a lock card, never a broken button.
-import { h, icon, card, store, skeleton, empty, fill, setSector } from "../ui/dom.js";
+import { h, icon, card, store, skeleton, empty, fill, setSector, placeName } from "../ui/dom.js";
 import { num, time, date, errorText, WEEKDAYS, hourLabel } from "../i18n.js";
 import { BusyPill, LockedCard } from "../ui/components.js";
 import { openSheet, confirmSheet } from "../ui/sheet.js";
@@ -23,6 +23,22 @@ const TABS = [
 ];
 const PLAN_AR = { basic: "الأساسية", growth: "النمو", full: "المتكاملة", seasonal: "وضع المواسم" };
 const MODE_AR = { remote: "احجز دورك من برّا", receipt: "ادفع وانتظر", dropoff: "سلّم وارجع" };
+// Each activity sees only what it uses, in its own words: barbers have chairs, salons specialists,
+// cafés and restaurants order numbers (no chairs, no «book from outside»), nurseries and academies safe pickup only.
+const RECEIPT_RULES = ["avg_ticket_value_sar", "busy_alert_threshold"];
+const PROFILES = {
+  barber: { services: "الخدمات والكراسي", providers: "الكراسي", provHelp: "الزبون يشوف كل كرسي: فاضي أو مشغول، وكم ينتظره، ويقدر يحجز عند كرسي معيّن. اكتب الاسم كما تحب يظهر (مثلاً: كرسي ١ · أبو سعد).",
+    provPh: "مثلاً: كرسي ٤ · فهد", newService: "خدمة جديدة", modes: ["remote"], rules: "قواعد الطابور", queueTab: "الطابور", queueNow: "الطابور الآن", devPh: "مثلاً: كرسي ٢" },
+  salon: { services: "الخدمات والمختصات", providers: "المختصات", provHelp: "العميلة تشوف كل مختصة: فاضية أو مشغولة، وكم تنتظرها، وتقدر تحجز عند مختصة معيّنة. اكتب الاسم كما تحبين يظهر (مثلاً: المختصة نورة).",
+    provPh: "مثلاً: المختصة نورة", newService: "خدمة جديدة", modes: ["remote"], rules: "قواعد الطابور", queueTab: "الطابور", queueNow: "الطابور الآن", devPh: "مثلاً: الاستقبال" },
+  cafe: { services: "أنواع الطلبات", providers: null, newService: "نوع طلب جديد", modes: ["receipt"], rules: "إعدادات الطلبات", ruleKeys: RECEIPT_RULES,
+    queueTab: "الطلبات", queueNow: "الطلبات الآن", devPh: "مثلاً: جهاز الباريستا" },
+  restaurant: { services: "أنواع الطلبات", providers: null, newService: "نوع طلب جديد", modes: ["receipt"], rules: "إعدادات الطلبات", ruleKeys: RECEIPT_RULES,
+    queueTab: "الطلبات", queueNow: "الطلبات الآن", devPh: "مثلاً: كاونتر المطبخ" },
+  nursery: { services: null, rules: null, menu: false, audit: false, devPh: "مثلاً: البوابة الرئيسية" },
+  kids_sports: { services: null, rules: null, menu: false, audit: false, devPh: "مثلاً: بوابة الملعب" },
+};
+const profileOf = (cat) => PROFILES[cat] ?? PROFILES.barber;
 const REASON_AR = { long_wait: "الانتظار طويل", quality: "الجودة", treatment: "التعامل", price: "السعر", other: "شي ثاني" };
 const KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const QKIND = { visits: "زيارات", quiet: "الوقت الهادئ", comeback: "اشتقنا لك (للغايبين)", provider: "جرّب مقدّم خدمة", friend: "مع خويك (شخصين)" };
@@ -71,8 +87,9 @@ export async function render(ctx) {
   const has = (x) => f.includes(x);
   shell.setTitle(bz.name);
   const kidsMode = isPickup(bz.category);
-  shell.setTabs(kidsMode ? KIDS_TABS : TABS, kidsMode && !["home", "kids", "settings"].includes(tab) ? "home" : tab);
-  shell.setActions(h("a.icon-btn", { href: `./s/${br.public_id}`, target: "_blank", rel: "noopener", "aria-label": "صفحة المحل" }, icon("external-link")));
+  const P = profileOf(bz.category);
+  shell.setTabs(kidsMode ? KIDS_TABS : TABS.map((x) => (x.key === "queue" ? { ...x, label: P.queueTab } : x)), kidsMode && !["home", "kids", "settings"].includes(tab) ? "home" : tab);
+  shell.setActions(h("a.icon-btn", { href: `./s/${br.public_id}`, target: "_blank", rel: "noopener", "aria-label": `صفحة ${placeName(bz.category)}` }, icon("external-link")));
 
   const refreshOverview = async () => { ov = await api.owner("overview"); br = ov.businesses.flatMap((b) => b.branches.map((x) => ({ ...x, business: b }))).find((x) => x.id === br.id) ?? br; };
   const draw = { home, queue, offers, pulse, settings }[tab] ?? home;
@@ -108,7 +125,7 @@ export async function render(ctx) {
         h("span.label", "حاسبة الزبائن الضائعين"),
         h("span.value", `≈ ${num(d.lost.sar)} ريال`),
         h("span.small", `خسرت اليوم ${num(d.lost.count)} زباين ≈ ${num(d.lost.sar)} ريال`)) : locked("lost_customers"),
-      card("الطابور الآن", "users-group",
+      card(P.queueNow, "users-group",
         h("div.row.between", BusyPill(q.busy_level), h("a.small", { href: "./owner/queue" }, "التفاصيل")),
         h("div.list", q.services.map((s) => h("div.list-item", h("div.grow", h("div.title", s.name), h("div.muted.small", MODE_AR[s.mode])),
           h("div.small", { style: { textAlign: "end" } }, h("div", `${num(s.waiting)} ينتظرون`), s.mode === "remote" ? h("div.muted", `يُخدم الآن: ${s.now_serving ? num(s.now_serving) : "—"}`) : null))))),
@@ -117,7 +134,7 @@ export async function render(ctx) {
         h("p.small", `ينبّهك إذا وصل الطابور ${num(br.settings.busy_alert_threshold)} وأنت بعيد.`),
         h("p.muted.small", d.live.busy_alert?.last_alert_at ? `آخر إنذار: ${time(d.live.busy_alert.last_alert_at)}` : "ما صار إنذار اليوم")) : locked("busy_alert"),
       h("div.grid2",
-        h("a.btn", { href: `./s/${br.public_id}`, target: "_blank", rel: "noopener" }, icon("building-store"), "صفحة المحل"),
+        h("a.btn", { href: `./s/${br.public_id}`, target: "_blank", rel: "noopener" }, icon("building-store"), `صفحة ${placeName(bz.category)}`),
         h("a.btn", { href: "./owner/poster" }, icon("printer"), "ملصق QR")),
       h("button.btn.btn-block", { type: "button", onclick: enableOwnerPush }, icon("bell"), "فعّل تنبيهاتي على هذا الجوال"),
     );
@@ -141,7 +158,7 @@ export async function render(ctx) {
       ...q.services.map((s) => card(s.name, s.mode === "remote" ? "users" : s.mode === "receipt" ? "receipt" : "car",
         h("div.grid2", stat("يُخدم الآن", num(s.now_serving ?? "—")), stat("بالانتظار", num(s.waiting))),
         s.mode === "remote" ? h("p.muted.small", `انتظار المنضم الآن: حوالي ${num(s.estimate_min)} دقيقة`) : null)),
-      q.providers.length ? card("الكراسي", "armchair", h("div.list", q.providers.map((p) => h("div.list-item", h("span.grow", p.name),
+      q.providers.length && P.providers ? card(P.providers, "armchair", h("div.list", q.providers.map((p) => h("div.list-item", h("span.grow", p.name),
         h("div.small", { style: { textAlign: "end" } }, h("div", `${num(p.waiting)} ينتظرونه`), h("div.muted", `يُخدم الآن: ${p.serving ? num(p.serving) : "—"}`)))))) : null,
       card("التذاكر النشطة", "list-numbers", q.tickets.length ? h("div.list", q.tickets.map((x) => h("div.list-item",
         h("strong.num", { style: { minWidth: "3ch", fontSize: "1.2rem" } }, num(x.receipt_code ?? x.number)),
@@ -356,13 +373,13 @@ export async function render(ctx) {
       const sel = h("select", { onchange: (e) => { store.set("dawri.owner.branch", e.target.value); ctx.rerender(); } }, branches.map((x) => h("option", { value: x.id, selected: x.id === br.id }, `${x.business.name} · ${x.name}`)));
       parts.push(card("الفرع", "map-pin", sel));
     }
-    parts.push(await pageEditor(), await menuEditor(), await newsEditor(), await servicesEditor(), rulesEditor(), await devicesEditor(),
-      card("التنبيهات", "bell", h("p.muted.small", "إنذار الزحمة وملخص المساء يوصلونك على هذا الجوال."), h("button.btn.btn-block", { type: "button", onclick: enableOwnerPush }, icon("bell"), "فعّل تنبيهاتي")),
+    parts.push(await pageEditor(), P.menu === false ? null : await menuEditor(), await newsEditor(), P.services ? await servicesEditor() : null, P.rules ? rulesEditor() : null, await devicesEditor(),
+      card("التنبيهات", "bell", h("p.muted.small", kidsMode ? "تنبيهاتك توصلك على هذا الجوال." : "إنذار الزحمة وملخص المساء يوصلونك على هذا الجوال."), h("button.btn.btn-block", { type: "button", onclick: enableOwnerPush }, icon("bell"), "فعّل تنبيهاتي")),
       card("المظهر", "contrast", h("div.seg", { role: "group" }, [["dark", "داكن"], ["light", "فاتح"], [null, "حسب الجهاز"]].map(([v, label]) =>
         h("button", { type: "button", "aria-pressed": String(currentTheme() === v), "data-theme-choice": v ?? "auto", onclick: (e) => { setTheme(v); e.currentTarget.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); } }, label)))),
-      card("سجل الطابور", "history", h("p.muted.small", "كل نداء وتأجيل وغياب مسجّل: مين سوّاه ومتى. يفيدك إذا صار خلاف أو تلاعب."),
+      P.audit === false ? null : card(P.modes?.[0] === "receipt" ? "سجل الطلبات" : "سجل الطابور", "history", h("p.muted.small", "كل نداء وتأجيل وغياب مسجّل: مين سوّاه ومتى. يفيدك إذا صار خلاف أو تلاعب."),
         h("button.btn.btn-block", { type: "button", "data-testid": "audit-log", onclick: auditLog }, icon("list-search"), "افتح السجل")),
-      card("ملصق QR للطباعة", "printer", h("p.muted.small", "ملصق باسم المحل ورمز يفتح صفحتك."), h("a.btn.btn-block", { href: "./owner/poster" }, "افتح الملصق")),
+      card("ملصق QR للطباعة", "printer", h("p.muted.small", `ملصق باسم ${placeName(bz.category)} ورمز يفتح صفحتك.`), h("a.btn.btn-block", { href: "./owner/poster" }, "افتح الملصق")),
       planCard(),
       billingCard(api, await api.owner("billing").catch(() => null), () => ctx.rerender()),
       h("button.btn.btn-ghost.btn-block", { type: "button", onclick: async () => { await api.auth.signOut(); nav("./"); } }, icon("logout"), "تسجيل خروج"));
@@ -397,7 +414,7 @@ export async function render(ctx) {
       if (file.size > 3 * 1024 * 1024) return toast("الصورة أكبر من ٣ ميغا", { error: true });
       try { photos = [...photos, await api.uploadPhoto(br.id, file)].slice(-6); drawPhotos(); toast("ارفعنا الصورة، اضغط احفظ"); } catch (err) { toast(errorText(err), { error: true }); }
     } }) : null;
-    return card("صفحة المحل", "building-store",
+    return card(`صفحة ${placeName(bz.category)}`, "building-store",
       field("العنوان", address), field("رقم الاتصال (زر اتصال فقط)", phone), field("رابط الموقع في الخرائط", mapUrl), field("رابط تقييم قوقل", review, "الراضي يُوجَّه له بعد الخدمة"),
       h("div.field", h("span", "الدوام"), hours.el),
       page ? [field("نبذة", bio), field("مميزات (افصلها بفاصلة)", highlights), h("div.field", h("span", "صور (حتى ٦)"), photoRow, upload)] : locked("full_page", "صفحتي الكاملة: نبذة وصور"),
@@ -529,28 +546,28 @@ export async function render(ctx) {
     const [{ rows: svcs }, { rows: provs }] = await Promise.all([api.owner("list", { table: "services", branch_id: br.id }), api.owner("list", { table: "providers", branch_id: br.id })]);
     const svcSheet = async (s = {}) => {
       const name = h("input", { maxlength: 60, value: s.name ?? "" }), mins = h("input", { type: "number", min: 1, max: 600, value: s.avg_minutes ?? 15 });
-      const mode = h("select", Object.entries(MODE_AR).map(([k, v]) => h("option", { value: k, selected: k === (s.mode ?? "remote") }, v)));
-      await openSheet({ title: s.id ? "تعديل خدمة" : "خدمة جديدة", body: [field("الاسم", name), field("وضع العمل", mode), field("متوسط الدقائق", mins)], actions: [{ label: "احفظ", primary: true, onClick: async (close) => {
+      const mode = h("select", P.modes.map((k) => h("option", { value: k, selected: k === (s.mode ?? P.modes[0]) }, MODE_AR[k])));
+      await openSheet({ title: s.id ? "تعديل" : P.newService, body: [field("الاسم", name), P.modes.length > 1 ? field("وضع العمل", mode) : null, field(P.modes[0] === "receipt" ? "متوسط دقائق التجهيز" : "متوسط الدقائق", mins)].filter(Boolean), actions: [{ label: "احفظ", primary: true, onClick: async (close) => {
         if (!name.value.trim()) return toast("اكتب اسم الخدمة", { error: true });
         try { await api.owner("upsert", { table: "services", row: { id: s.id, branch_id: br.id, name: name.value.trim(), mode: mode.value, avg_minutes: +mins.value } }); close(); settings(); } catch (e) { toast(errorText(e), { error: true }); }
       } }, { label: "إلغاء", ghost: true }] });
     };
-    const provName = h("input", { maxlength: 40, placeholder: "مثلاً: كرسي ٤ · فهد" });
-    return card("الخدمات ومقدّموها", "list-check",
+    const provName = h("input", { maxlength: 40, placeholder: P.provPh ?? "" });
+    return card(P.services, "list-check",
       h("div.list", svcs.map((s) => h("div.list-item", h("div.grow", h("div.title", s.name), h("div.muted.small", `${MODE_AR[s.mode]} · ${num(s.avg_minutes)} د${s.is_active ? "" : " · موقوفة"}`)),
         h("button.icon-btn", { type: "button", "aria-label": s.is_active ? "إيقاف" : "تشغيل", onclick: async () => { await api.owner("upsert", { table: "services", row: { id: s.id, branch_id: br.id, is_active: !s.is_active } }); settings(); } }, icon(s.is_active ? "toggle-right" : "toggle-left")),
         h("button.icon-btn", { type: "button", "aria-label": "تعديل", onclick: () => svcSheet(s) }, icon("pencil"))))),
-      h("button.btn.btn-block", { type: "button", onclick: () => svcSheet() }, icon("plus"), "خدمة جديدة"),
-      h("div.divider"),
-      h("h3", "مقدّمو الخدمة (الكراسي)"),
-      h("p.muted.small", "يشوف الزبون كل كرسي: فاضي أو مشغول، وكم ينتظره، ويقدر يحجز عند كرسي معيّن. اكتب الاسم كما تحب يظهر (مثلاً: كرسي ١ · أبو سعد، أو المختصة نورة)."),
+      h("button.btn.btn-block", { type: "button", onclick: () => svcSheet() }, icon("plus"), P.newService),
+      ...(P.providers ? [h("div.divider"),
+      h("h3", P.providers),
+      h("p.muted.small", P.provHelp),
       provs.length ? h("div.list", provs.map((p) => h("div.list-item", h("span.grow", p.display_name),
         h("button.icon-btn", { type: "button", "aria-label": "حذف", onclick: async () => { await api.owner("delete", { table: "providers", id: p.id }); settings(); } }, icon("trash"))))) : null,
       h("div.row", { style: { flexWrap: "nowrap" } }, h("label.field", { style: { flex: 1 } }, h("span.sr", "اسم مقدّم الخدمة"), provName),
         h("button.btn", { type: "button", onclick: async () => {
           if (!provName.value.trim()) return;
           try { await api.owner("upsert", { table: "providers", row: { branch_id: br.id, display_name: provName.value.trim() } }); settings(); } catch (e) { toast(errorText(e), { error: true }); }
-        } }, icon("plus"))));
+        } }, icon("plus")))] : []));
   }
 
   function rulesEditor() {
@@ -560,9 +577,10 @@ export async function render(ctx) {
       remote_close_minutes_before_closing: ["يقفل الحجز من برّا قبل الإغلاق بـ (دقيقة)", 0, 240], avg_ticket_value_sar: ["متوسط الفاتورة (ريال)", 1, 10000],
       busy_alert_threshold: ["إنذار الزحمة عند (زبون)", 2, 200], snooze_max: ["حد «تأخرت شوي» لكل تذكرة", 0, 5],
     };
+    if (P.ruleKeys) for (const k of Object.keys(inputs)) if (!P.ruleKeys.includes(k)) delete inputs[k];
     const els = Object.fromEntries(Object.entries(inputs).map(([k, [, min, max]]) => [k, h("input", { type: "number", min, max, value: s[k], id: `rule-${k}` })]));
     const summary = h("input", { type: "time", value: s.summary_time, id: "rule-summary_time" });
-    return card("قواعد الطابور", "adjustments",
+    return card(P.rules, "adjustments",
       ...Object.entries(inputs).map(([k, [label]]) => field(label, els[k])), field("وقت ملخص المساء", summary),
       h("button.btn.btn-primary", { type: "button", onclick: async () => {
         const settings = Object.fromEntries(Object.entries(els).map(([k, el]) => [k, Number(el.value)]));
@@ -573,13 +591,13 @@ export async function render(ctx) {
 
   async function devicesEditor() {
     const [{ devices }, { rows: provs }] = await Promise.all([api.owner("devices", { branch_id: br.id }), api.owner("list", { table: "providers", branch_id: br.id })]);
-    const label = h("input", { id: "device-label", maxlength: 40, placeholder: "مثلاً: كرسي ٢" });
+    const label = h("input", { id: "device-label", maxlength: 40, placeholder: P.devPh });
     const language = h("select", { id: "device-lang" }, Object.entries(LANGS).map(([k, v]) => h("option", { value: k }, v)));
-    const prov = provs.length ? h("select", { id: "device-provider" }, h("option", { value: "" }, "بدون (كل الطابور)"), provs.map((p) => h("option", { value: p.id }, p.display_name))) : null;
+    const prov = provs.length && P.providers ? h("select", { id: "device-provider" }, h("option", { value: "" }, "بدون (كل الطابور)"), provs.map((p) => h("option", { value: p.id }, p.display_name))) : null;
     return h("section.card", { id: "devices" }, h("div.card-head", icon("device-mobile"), h("h3", "أجهزة الموظفين")),
       devices.length ? h("div.list", devices.map((d) => h("div.list-item", h("div.grow", h("div.title", d.label), h("div.muted.small", [LANGS[d.language], d.revoked_at ? "ملغي" : d.last_seen_at ? `آخر ظهور ${time(d.last_seen_at)}` : "ما اتصل بعد"].join(" · "))),
         d.revoked_at ? null : h("button.btn.btn-danger", { type: "button", onclick: async () => { if (await confirmSheet("إلغاء ربط الجهاز؟", d.label, "ألغِ الربط", "تراجع", true)) { await api.owner("revoke_device", { device_id: d.id }); settings(); } } }, "إلغاء")))) : null,
-      field("اسم الجهاز", label), field("لغة الشاشة", language), prov ? field("مقدّم الخدمة", prov) : null,
+      field("اسم الجهاز", label), field("لغة الشاشة", language), prov ? field(P.providers === "المختصات" ? "المختصة" : "الكرسي", prov) : null,
       h("button.btn.btn-primary", { type: "button", "data-testid": "create-device", onclick: async () => {
         if (!label.value.trim()) return toast("اكتب اسم الجهاز", { error: true });
         try {
