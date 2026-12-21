@@ -1,0 +1,243 @@
+{
+  "name": "جاي | Jay",
+  "handle": "jayappsa",
+  "site": "jay-live.netlify.app",
+  "bios": [
+    {
+      "platform": "انستقرام",
+      "max": 150,
+      "text": "جاي | طابور رقمي لمحلك\nدورك جاي.. وأنت مرتاح\nللمقاهي والمطاعم والحلاقين والصالونات والروضات\nجرّب مجاناً ١٤ يوم 👇"
+    },
+    {
+      "platform": "تيك توك",
+      "max": 80,
+      "text": "دورك جاي.. وأنت مرتاح\nطابور رقمي لمحلك. جرّب مجاناً 👇"
+    },
+    {
+      "platform": "إكس",
+      "max": 160,
+      "text": "«جاي» يخلّي زبونك ينتظر في سيارته مو عند الباب. طابور رقمي للمقاهي والمطاعم والحلاقين والصالونات والروضات. جرّب مجاناً ١٤ يوم."
+    },
+    {
+      "platform": "سناب شات",
+      "max": 150,
+      "text": "دورك جاي.. وأنت مرتاح\nطابور رقمي للمقاهي والمطاعم والحلاقين والصالونات والروضات والأكاديميات."
+    },
+    {
+      "platform": "قوقل (الملف التجاري)",
+      "max": 750,
+      "text": "«جاي» نظام طابور رقمي سعودي للمحلات. الزبون يمسح الباركود وياخذ رقمه من جواله، ويجيه تنبيه قبل دوره، فينتظر في سيارته أو يكمّل مشواره بدل الوقوف عند الباب. مصمم لستة أنشطة: المقهى، المطعم، الروضة، الأكاديمية الرياضية، الحلاق، والصالون النسائي. شاشة الموظف بخمس لغات، ولوحة لصاحب المحل فيها الزحمة والتقييمات وملخص المساء. جرّب مجاناً ١٤ يوم."
+    }
+  ],
+  "signature": "<table cellpadding=\"0\" cellspacing=\"0\" style=\"font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:right;color:#10292A\">\n  <tr><td style=\"padding-bottom:8px\"><b style=\"font-size:16px\">[اسمك]</b><br><span style=\"font-size:13px;color:#5C6B67\">[وظيفتك] · «جاي»</span></td></tr>\n  <tr><td style=\"font-size:13px;padding-bottom:10px\"><a href=\"https://jay-live.netlify.app\" style=\"color:#0E3B3A;text-decoration:none\">jay-live.netlify.app</a> · <span dir=\"ltr\">[رقم الجوال]</span></td></tr>\n  <tr><td><a href=\"https://jay-live.netlify.app/start\"><img src=\"https://jay-live.netlify.app/brand/accounts/email-banner-1200x300.png\" width=\"600\" height=\"150\" alt=\"جاي · جرّب مجاناً ١٤ يوم\" style=\"display:block;border:0;border-radius:10px\"></a></td></tr>\n</table>",
+  "items": [
+    {
+      "group": "profiles",
+      "file": "profile-instagram-1080.png",
+      "name": "انستقرام",
+      "w": 1080,
+      "h": 1080,
+      "note": "انستقرام يعرضها دائرة صغيرة. ارفعها كما هي"
+    },
+    {
+      "group": "profiles",
+      "file": "profile-tiktok-1080.png",
+      "name": "تيك توك",
+      "w": 1080,
+      "h": 1080,
+      "note": "تيك توك: دائرة، والحد الأدنى ٢٠٠×٢٠٠"
+    },
+    {
+      "group": "profiles",
+      "file": "profile-snapchat-1080.png",
+      "name": "سناب شات",
+      "w": 1080,
+      "h": 1080,
+      "note": "سناب شات: للملف العام (Public Profile)"
+    },
+    {
+      "group": "profiles",
+      "file": "profile-x-400.png",
+      "name": "إكس",
+      "w": 400,
+      "h": 400,
+      "note": "إكس: المقاس الموصى به ٤٠٠×٤٠٠"
+    },
+    {
+      "group": "profiles",
+      "file": "profile-google-800.png",
+      "name": "قوقل وجيميل",
+      "w": 800,
+      "h": 800,
+      "note": "صورة حساب قوقل وجيميل، تظهر جنب كل إيميل ترسله"
+    },
+    {
+      "group": "profiles",
+      "file": "profile-whatsapp-640.png",
+      "name": "واتساب للأعمال",
+      "w": 640,
+      "h": 640,
+      "note": "واتساب للأعمال"
+    },
+    {
+      "group": "profiles",
+      "file": "profile-cream-1080.png",
+      "name": "نسخة كريمية (لأي منصة)",
+      "w": 1080,
+      "h": 1080,
+      "note": "لو حبيت صورة فاتحة تختلف عن خلفية المنصة الداكنة"
+    },
+    {
+      "group": "covers",
+      "file": "x-header-teal-1500x500.png",
+      "name": "غلاف إكس · أخضر",
+      "w": 1500,
+      "h": 500,
+      "note": "١٥٠٠×٥٠٠، والكلام في النص بعيد عن مكان صورة الحساب"
+    },
+    {
+      "group": "covers",
+      "file": "x-header-cream-1500x500.png",
+      "name": "غلاف إكس · كريمي",
+      "w": 1500,
+      "h": 500,
+      "note": ""
+    },
+    {
+      "group": "covers",
+      "file": "linkedin-cover-1584x396.png",
+      "name": "غلاف لينكدإن",
+      "w": 1584,
+      "h": 396,
+      "note": "لو فتحت صفحة شركة على لينكدإن"
+    },
+    {
+      "group": "highlights",
+      "file": "highlight-01-route.png",
+      "name": "كيف يشتغل",
+      "w": 1080,
+      "h": 1920,
+      "note": "اكتب «كيف يشتغل» كاسم للهايلايت في انستقرام"
+    },
+    {
+      "group": "highlights",
+      "file": "highlight-02-store.png",
+      "name": "الأنشطة",
+      "w": 1080,
+      "h": 1920,
+      "note": "اكتب «الأنشطة» كاسم للهايلايت في انستقرام"
+    },
+    {
+      "group": "highlights",
+      "file": "highlight-03-tag.png",
+      "name": "الباقات",
+      "w": 1080,
+      "h": 1920,
+      "note": "اكتب «الباقات» كاسم للهايلايت في انستقرام"
+    },
+    {
+      "group": "highlights",
+      "file": "highlight-04-offer.png",
+      "name": "العروض",
+      "w": 1080,
+      "h": 1920,
+      "note": "اكتب «العروض» كاسم للهايلايت في انستقرام"
+    },
+    {
+      "group": "highlights",
+      "file": "highlight-05-kid.png",
+      "name": "استلام آمن",
+      "w": 1080,
+      "h": 1920,
+      "note": "اكتب «استلام آمن» كاسم للهايلايت في انستقرام"
+    },
+    {
+      "group": "highlights",
+      "file": "highlight-06-help.png",
+      "name": "أسئلة",
+      "w": 1080,
+      "h": 1920,
+      "note": "اكتب «أسئلة» كاسم للهايلايت في انستقرام"
+    },
+    {
+      "group": "highlights",
+      "file": "highlight-07-new.png",
+      "name": "جديد",
+      "w": 1080,
+      "h": 1920,
+      "note": "اكتب «جديد» كاسم للهايلايت في انستقرام"
+    },
+    {
+      "group": "highlights",
+      "file": "highlight-08-chat.png",
+      "name": "تواصل",
+      "w": 1080,
+      "h": 1920,
+      "note": "اكتب «تواصل» كاسم للهايلايت في انستقرام"
+    },
+    {
+      "group": "launch",
+      "file": "launch-1-1080x1350.png",
+      "name": "منشور الإطلاق الأول · «دورك»",
+      "w": 1080,
+      "h": 1350,
+      "note": "انشره أول"
+    },
+    {
+      "group": "launch",
+      "file": "launch-2-1080x1350.png",
+      "name": "منشور الإطلاق الثاني · «جاي..»",
+      "w": 1080,
+      "h": 1350,
+      "note": "بعده"
+    },
+    {
+      "group": "launch",
+      "file": "launch-3-1080x1350.png",
+      "name": "منشور الإطلاق الثالث · «وأنت مرتاح»",
+      "w": 1080,
+      "h": 1350,
+      "note": "آخر واحد"
+    },
+    {
+      "group": "video",
+      "file": "video-intro-1080x1920.png",
+      "name": "بداية الفيديو",
+      "w": 1080,
+      "h": 1920,
+      "note": "أول ثانيتين في الريلز والتيك توك"
+    },
+    {
+      "group": "video",
+      "file": "video-outro-1080x1920.png",
+      "name": "نهاية الفيديو",
+      "w": 1080,
+      "h": 1920,
+      "note": "آخر ٣ ثواني: الدعوة والرابط"
+    },
+    {
+      "group": "video",
+      "file": "video-cover-1080x1920.png",
+      "name": "غلاف ريلز وتيك توك (اكتب العنوان)",
+      "w": 1080,
+      "h": 1920,
+      "note": "العنوان داخل الإطار يبقى ظاهر في شبكة الحساب"
+    },
+    {
+      "group": "video",
+      "file": "watermark-600.png",
+      "name": "علامة مائية للفيديو",
+      "w": 600,
+      "h": 600,
+      "note": "PNG شفاف، حطه في زاوية الفيديو"
+    },
+    {
+      "group": "email",
+      "file": "email-banner-1200x300.png",
+      "name": "بانر توقيع الإيميل",
+      "w": 1200,
+      "h": 300,
+      "note": "يعرض بعرض ٦٠٠ بكسل في الإيميل"
+    }
+  ]
+}

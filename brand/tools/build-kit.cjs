@@ -49,6 +49,15 @@ const SCREENS = [["customer-shop", "الزبون: صفحة المحل"], ["custo
   ["owner-home", "صاحب المحل: الرئيسية"], ["owner-pulse", "صاحب المحل: نبضي"], ["admin-overview", "مدير المنصة: نظرة عامة"], ["admin-follow", "مدير المنصة: المتابعة"]];
 const FONTS = [["Readex Pro", "ReadexPro", "العناوين والشعار", ["Regular", "Medium", "SemiBold", "Bold"]], ["IBM Plex Sans Arabic", "IBMPlexSansArabic", "النصوص الطويلة", ["Regular", "Medium", "SemiBold", "Bold"]]];
 
+// Social-account kit (built by tools/account-kit.cjs into brand/accounts/)
+const ACC = fs.existsSync(rel("accounts/index.json")) ? JSON.parse(fs.readFileSync(rel("accounts/index.json"), "utf8")) : null;
+const ACC_GROUPS = [["profiles", "صور الحساب حسب المنصة", "التذكرة في الوسط، فما تنقص لما المنصة تقصّها دائرة. كل ملف بالمقاس اللي توصي فيه المنصة."],
+  ["covers", "الأغلفة", "الكلام في منتصف الغلاف، بعيد عن الزاوية اللي تغطيها صورة الحساب."],
+  ["highlights", "أغطية الهايلايت في انستقرام", "ارفع الغطاء من «تعديل الهايلايت»، واكتب الاسم تحت الأيقونة في انستقرام نفسه."],
+  ["launch", "منشورات الإطلاق (٣ تكمّل بعض)", "صورة عريضة مقسومة على ٣ منشورات. انشرها بالترتيب ١ ثم ٢ ثم ٣، فتظهر في الحساب: «دورك جاي.. وأنت مرتاح»."],
+  ["video", "الريلز والتيك توك والستوري", "بداية ونهاية جاهزة لأي فيديو، وغلاف بمكان للعنوان، وعلامة مائية شفافة."],
+  ["email", "الإيميل", "بانر يظهر تحت توقيعك في جيميل."]];
+
 function colorFiles() {
   fs.mkdirSync(rel("colors"), { recursive: true });
   fs.writeFileSync(rel("colors/jay-colors.css"), ":root {\n" + COLORS.map((c) => `  --jay-${c.key}: ${c.hex}; /* ${c.name} */`).join("\n") + "\n}\n");
@@ -98,17 +107,32 @@ figcaption{padding:12px 14px;display:grid;gap:4px}figcaption b{font:700 15px "Re
 .th figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px}.th figcaption span{font-size:12.5px;color:var(--ink)}
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:14px}.rules div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
 .rules h3{margin:0 0 6px;font:700 16px "Readex Pro"}.rules ul{margin:0;padding-inline-start:20px}.yes h3{color:#1F7A4D}.no h3{color:#B8432F}
+.gh{font:700 18px "Readex Pro";margin:26px 0 2px}.gd{color:var(--muted);margin:0 0 12px;font-size:14px}
+.acc{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.acc .th img{max-height:340px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.facts div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:4px}
+.facts span{color:var(--muted);font-size:12.5px}.facts b{font:700 18px "Readex Pro"}.facts small{color:var(--muted);font-size:12px}
+.cp{justify-self:start;border:1px solid var(--teal);background:transparent;color:var(--teal);border-radius:9px;padding:4px 12px;font:600 12.5px "IBM Plex Sans Arabic";cursor:pointer}
+.bio{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}.bio small{color:var(--muted)}
+.bio pre{white-space:pre-wrap;font:400 14px/1.7 "IBM Plex Sans Arabic";margin:0;background:var(--paper);border-radius:10px;padding:10px}
+.sig{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;overflow-x:auto}.sig img{max-width:100%;height:auto}
 footer{padding:40px 0;color:var(--muted);font-size:13px;text-align:center}
 @media (max-width:700px){header .wrap{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
-@media print{.big,.dl,nav{display:none!important}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card.dark .pv,.chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid-page}.th img{aspect-ratio:auto;max-height:260px;object-fit:contain}}
+@media print{.big,.dl,nav,.cp{display:none!important}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card.dark .pv,.chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid-page}.th img{aspect-ratio:auto;max-height:260px;object-fit:contain}}
 </style></head><body>
 <header><div class="wrap"><div><img src="jay-logo-horizontal-on-dark.svg" alt="جاي"><h1>هوية «جاي»</h1>
 <p>كل ملفات البراند في مكان واحد: الشعار بكل نسخه، والألوان، والخطوط، وصور الحسابات، وقوالب المنشورات، والإنفوجرافيك. اضغط «تحميل» على أي ملف، أو حمّل الحزمة كاملة.</p>
-<nav><a href="#logo">الشعار</a><a href="#colors">الألوان</a><a href="#fonts">الخطوط</a><a href="#profiles">صور الحساب</a>${CAMPAIGN_DIRS.map((d) => `<a href="#${d}">${JSON.parse(fs.readFileSync(rel("social", d, "index.json"), "utf8")).name.replace(/ \S+$/, "")}</a>`).join("")}<a href="#social">قوالب المنشورات</a><a href="#screens">شاشات التطبيق</a><a href="#ig">الإنفوجرافيك</a><a href="#rules">قواعد الاستخدام</a></nav></div>
+<nav>${ACC ? '<a href="#accounts">تجهيز الحسابات</a>' : ""}<a href="#logo">الشعار</a><a href="#colors">الألوان</a><a href="#fonts">الخطوط</a><a href="#profiles">صور الحساب</a>${CAMPAIGN_DIRS.map((d) => `<a href="#${d}">${JSON.parse(fs.readFileSync(rel("social", d, "index.json"), "utf8")).name.replace(/ \S+$/, "")}</a>`).join("")}<a href="#social">قوالب المنشورات</a><a href="#screens">شاشات التطبيق</a><a href="#ig">الإنفوجرافيك</a><a href="#rules">قواعد الاستخدام</a></nav></div>
 <a class="big" href="../guide/" style="background:transparent;color:#F3EDE2;border:1.5px solid #C9A66B;box-shadow:none;margin-inline-end:10px">📘 دليل الاستخدام <small>للزبون والموظف والمالك والمستثمر</small></a>
 <a class="big" href="jay-brand-kit.zip" download>⬇ حمّل الحزمة كاملة <small>ZIP</small></a></div></header>
+${ACC ? `<section id="accounts"><div class="wrap"><h2>تجهيز الحسابات</h2><p>كل اللي تحتاجه لفتح حسابات انستقرام وتيك توك وسناب شات وإكس وإيميل قوقل: الصور بمقاس كل منصة، والأغلفة، والنبذة الجاهزة للنسخ. حمّل كل شي مرة وحدة، أو كل ملف لحاله.</p>
+<div class="row" style="margin-bottom:18px"><a class="dl" style="font-size:15px;padding:10px 18px" href="jay-accounts-kit.zip" download>⬇ حمّل ملفات الحسابات كاملة (ZIP)</a><a class="dl" style="font-size:15px;padding:10px 18px;background:#fff;color:var(--teal);border:1px solid var(--line)" href="accounts/bios-ar.md" download>النبذة والخطوات (ملف نصي)</a></div>
+<div class="facts"><div><span>الاسم الظاهر</span><b>${ACC.name}</b><button class="cp" data-copy="${ACC.name}">نسخ</button></div><div><span>اسم المستخدم المقترح</span><b dir="ltr">@${ACC.handle}</b><button class="cp" data-copy="${ACC.handle}">نسخ</button><small>تأكد إنه متاح، ونفسه في كل المنصات</small></div><div><span>الرابط</span><b dir="ltr">${ACC.site}</b><button class="cp" data-copy="https://${ACC.site}">نسخ</button></div></div>
+${ACC_GROUPS.map(([g, t, d]) => { const its = ACC.items.filter((x) => x.group === g); return its.length ? `<h3 class="gh">${t}</h3><p class="gd">${d}</p><div class="grid acc">${its.map((x) => `<figure class="th"><img src="accounts/${x.file}" alt="${x.name}" loading="lazy" style="aspect-ratio:${x.w}/${x.h};object-fit:contain;background:#0E3B3A"><figcaption><span><b>${x.name}</b><br><small dir="ltr">${x.w}×${x.h}</small>${x.note ? `<br><small>${x.note}</small>` : ""}</span><a class="dl" href="accounts/${x.file}" download>تحميل</a></figcaption></figure>`).join("")}</div>` : ""; }).join("")}
+<h3 class="gh">النبذة (Bio) جاهزة للنسخ</h3><p class="gd">كل نبذة داخل حد الحروف في منصتها.</p><div class="grid bios">${ACC.bios.map((x) => `<div class="bio"><div class="row" style="justify-content:space-between;margin:0"><b>${x.platform}</b><small>${[...x.text].length} من ${x.max} حرف</small></div><pre>${x.text}</pre><button class="cp" data-copy="${x.text.replace(/"/g, "&quot;")}">نسخ النبذة</button></div>`).join("")}</div>
+<h3 class="gh">توقيع الإيميل</h3><p class="gd">ظلّل التوقيع وانسخه، وفي جيميل: الإعدادات ← عرض كل الإعدادات ← التوقيع ← ألصقه، وغيّر اللي بين الأقواس. أو <a href="accounts/email-signature.html" download>حمّل ملف التوقيع</a>.</p><div class="sig">${ACC.signature}</div>
+</div></section>` : ""}
 <section id="logo"><div class="wrap"><h2>الشعار</h2><p>SVG للطباعة والتصميم (يكبر بدون ما يتشوّه)، وPNG بخلفية شفافة وبدقة عالية للاستخدام المباشر. النصوص داخل الشعار محوّلة لأشكال، فيظهر صحيحاً حتى بدون الخط.</p><div class="grid">${logoCards}</div></div></section>
-<section id="colors"><div class="wrap"><h2>الألوان</h2><p>استخدم هذه الأكواد بالضبط. ملفات الألوان (CSS وJSON وTXT) داخل مجلد colors.</p><div class="grid">${colors}</div><h3>لون كل نشاط داخل التطبيق</h3><p>الحلاقين وباقي الأنشطة على اللون الأساسي. هذي الألوان للتطبيق فقط (صفحة المحل والتذكرة واللوحة وشاشة الموظف)، والشعار يبقى بألوانه.</p><div class="grid">${[["المشاغل النسائية · موف","#6E3B5E","#E3A9C8"],["مغاسل السيارات · أزرق مائي","#0A6C8F","#6CCBEA"],["المقاهي · بني قهوة","#5A3A26","#D9A877"]].map(([n,l,dk]) => `<figure class="sw"><div style="display:flex;height:96px;border-radius:14px;overflow:hidden"><span style="flex:1;background:${l}"></span><span style="flex:1;background:${dk}"></span></div><figcaption><b>${n}</b><br>فاتح ${l} · داكن ${dk}</figcaption></figure>`).join("")}</div></div></section>
+<section id="colors"><div class="wrap"><h2>الألوان</h2><p>استخدم هذه الأكواد بالضبط. ملفات الألوان (CSS وJSON وTXT) داخل مجلد colors.</p><div class="grid">${colors}</div><h3>لون كل نشاط داخل التطبيق</h3><p>الحلاقين وباقي الأنشطة على اللون الأساسي. هذي الألوان للتطبيق فقط (صفحة المحل والتذكرة واللوحة وشاشة الموظف)، والشعار يبقى بألوانه.</p><div class="grid">${[["المشاغل النسائية · موف","#6E3B5E","#E3A9C8"],["الروضات والأكاديميات · ألوان الروضة","#5B4BDB","#FFC23D"],["المقاهي · بني قهوة","#5A3A26","#D9A877"]].map(([n,l,dk]) => `<figure class="sw"><div style="display:flex;height:96px;border-radius:14px;overflow:hidden"><span style="flex:1;background:${l}"></span><span style="flex:1;background:${dk}"></span></div><figcaption><b>${n}</b><br>فاتح ${l} · داكن ${dk}</figcaption></figure>`).join("")}</div></div></section>
 <section id="fonts"><div class="wrap"><h2>الخطوط</h2><p>خطان مجانيان برخصة مفتوحة (SIL Open Font License). ثبّتهم على جهازك قبل التصميم في Canva أو فوتوشوب.</p><div class="grid">${fonts}</div></div></section>
 <section id="profiles"><div class="wrap"><h2>صور الحساب</h2><p>1080×1080، والتذكرة في الوسط عشان ما تنقص لما تصير دائرية في إكس وانستقرام وتيك توك.</p><div class="grid">${thumbs(PROFILES)}</div></div></section>
 ${CAMPAIGN_DIRS.map((d) => { const ix = JSON.parse(fs.readFileSync(rel("social", d, "index.json"), "utf8")), info = CAMPAIGN_INFO[d] ?? { link: ix.handle ?? "jay-live.netlify.app", who: "أصحاب المحلات" };
@@ -119,6 +143,7 @@ ${CAMPAIGN_DIRS.map((d) => { const ix = JSON.parse(fs.readFileSync(rel("social",
 <section id="rules"><div class="wrap"><h2>قواعد الاستخدام</h2><div class="rules">
 <div class="yes"><h3>✓ افعل</h3><ul><li>استخدم الشعار الكامل مع الشعار النصي «دورك جاي.. وأنت مرتاح» في الإعلانات.</li><li>فوق الخلفيات الداكنة استخدم نسخة «للخلفيات الداكنة».</li><li>اترك حول الشعار مسافة فاضية بعرض التذكرة الصغيرة على الأقل.</li><li>الأخضر والكريمي أساس، والذهبي للمسات فقط.</li></ul></div>
 <div class="no"><h3>✕ لا تفعل</h3><ul><li>لا تغيّر ألوان الشعار ولا تمدّه أو تضغطه.</li><li>لا تحط الشعار الأخضر فوق خلفية خضراء.</li><li>لا تضيف ظلالاً أو تأثيرات على الشعار.</li><li>لا تكتب «جاي» بخط آخر بدل ملف الشعار.</li></ul></div></div></div></section>
+<script>document.addEventListener("click",async(e)=>{const b=e.target.closest(".cp");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);const t=b.textContent;b.textContent="تم النسخ ✓";setTimeout(()=>b.textContent=t,1500)}catch{prompt("انسخ النص:",b.dataset.copy)}});</script>
 <footer>هوية «جاي» · دورك جاي.. وأنت مرتاح</footer>
 </body></html>
 `;
@@ -152,6 +177,8 @@ ${CAMPAIGN_DIRS.map((d) => { const ix = JSON.parse(fs.readFileSync(rel("social",
   await b.close();
   const zip = rel("jay-brand-kit.zip");
   if (fs.existsSync(zip)) fs.unlinkSync(zip);
-  execFileSync("zip", ["-qr", zip, ".", "-x", "tools/*", "jay-brand-kit.zip"], { cwd: B });
+  execFileSync("zip", ["-qr", zip, ".", "-x", "tools/*", "jay-brand-kit.zip", "jay-accounts-kit.zip"], { cwd: B });
+  if (ACC) { const az = rel("jay-accounts-kit.zip"); if (fs.existsSync(az)) fs.unlinkSync(az);
+    execFileSync("zip", ["-qr", az, "accounts", "-x", "accounts/index.json"], { cwd: B }); console.log("accounts kit:", (fs.statSync(az).size / 1048576).toFixed(1), "MB"); }
   console.log("kit:", (fs.statSync(zip).size / 1048576).toFixed(1), "MB");
 })();

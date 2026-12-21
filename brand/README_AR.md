@@ -4,6 +4,7 @@
 **الحزمة كاملة:** https://jay-live.netlify.app/brand/jay-brand-kit.zip
 **دليل الهوية PDF:** https://jay-live.netlify.app/brand/jay-brand-guide.pdf
 لإعادة البناء بعد أي تعديل: `node brand/tools/build-kit.cjs`
+ملفات الحسابات (صور الحساب والأغلفة والهايلايت والنبذة): `node brand/tools/account-kit.cjs` ثم `build-kit.cjs`. وتنزل كلها في https://jay-live.netlify.app/brand/jay-accounts-kit.zip
 
 **الشعار المعتمد:** تذكرتان مائلتان (الأمامية خضراء بحرف «ج» ذهبي، والخلفية إطار ذهبي)، وبجانبها كلمة «جاي» و JAY والشعار النصي.
 
