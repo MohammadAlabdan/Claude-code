@@ -37,3 +37,10 @@ mkdir -p guide
 
 # Sector landing pages (/for/barber/, /for/salon/): site/for/build.cjs → site/for/<sector>/index.html
 node for/build.cjs
+
+# Owners' landing page (/for/): site/for/index.src.html + the logo → site/for/index.html
+node -e '
+const fs = require("fs");
+const logo = fs.readFileSync("../brand/jay-logo-compact-on-dark.svg", "utf8").trim().replace("<svg ", "<svg aria-hidden=\"true\" ");
+fs.writeFileSync("for/index.html", fs.readFileSync("for/index.src.html", "utf8").replace("{{LOGO}}", logo));
+'

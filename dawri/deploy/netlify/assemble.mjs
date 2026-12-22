@@ -37,7 +37,7 @@ if (existsSync(join(repo, "site/index.html"))) {
   cpSync(join(repo, "site/index.html"), join(pub, "about/index.html"));
 }
 // sector landing pages (/for/barber/, /for/salon/…) built by site/for/build.cjs; the build scripts stay out
-if (existsSync(join(repo, "site/for"))) cpSync(join(repo, "site/for"), join(pub, "for"), { recursive: true, filter: (p) => !/\.cjs$/.test(p) });
+if (existsSync(join(repo, "site/for"))) cpSync(join(repo, "site/for"), join(pub, "for"), { recursive: true, filter: (p) => !/\.cjs$|\.src\.html$/.test(p) });
 // social media studio and the brand kit (logos, profile pictures, ready post templates)
 if (existsSync(join(repo, "site/studio/index.html"))) cpSync(join(repo, "site/studio"), join(pub, "studio"), { recursive: true });
 // usage catalog (customer, staff, owner, admin, investor)
