@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 
 const SIGNUP = "https://jay-live.netlify.app/start?category=";
-const DEMO = "https://mohammadalabdan.github.io/Claude-code/s/";
+const DEMO = "https://jay-demo-dbnb.netlify.app/s/";
 const ABOUT = "../../about/";
 
 const SECTORS = {

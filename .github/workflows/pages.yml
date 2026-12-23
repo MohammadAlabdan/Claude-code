@@ -3,10 +3,9 @@
 # One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: Publish Dawri to GitHub Pages
 
+# Manual only: the repository is private and the demo now lives on Netlify (https://jay-demo-dbnb.netlify.app,
+# rebuilt from dawri/web with DEMO_MODE true). GitHub Pages is not available for private repositories on the free plan.
 on:
-  push:
-    branches: [main, claude/new-session-kshbvu]
-    paths: ["dawri/web/**", "site/**", "build.sh", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
